@@ -1,0 +1,87 @@
+
+import { CheckCircle } from 'lucide-react';
+
+const HowItWorksSection = () => {
+  const steps = [
+    {
+      number: "01",
+      title: "Take the Quiz",
+      description: "Answer a few simple questions about your preferences and we'll start understanding your taste."
+    },
+    {
+      number: "02",
+      title: "Get Matched",
+      description: "Our algorithm analyzes your responses and generates personalized fragrance recommendations."
+    },
+    {
+      number: "03",
+      title: "Explore Options",
+      description: "Browse your matches, compare notes, and find the perfect scent that fits your budget."
+    },
+    {
+      number: "04",
+      title: "Make a Decision",
+      description: "Purchase with confidence, knowing your choice is backed by data-driven personalization."
+    },
+  ];
+
+  return (
+    <section className="py-16 bg-gray-50" id="how-it-works">
+      <div className="container mx-auto px-4">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">How Whiff Works</h2>
+          <p className="text-gray-600 max-w-2xl mx-auto">
+            Finding your perfect fragrance has never been easier.
+          </p>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          {steps.map((step, index) => (
+            <div key={index} className="bg-white rounded-xl shadow-md p-6 relative">
+              <div className="text-4xl font-bold text-whiff-lime/40 mb-4">{step.number}</div>
+              <h3 className="font-bold text-xl mb-2">{step.title}</h3>
+              <p className="text-gray-600">{step.description}</p>
+              {index < steps.length - 1 && (
+                <div className="hidden lg:block absolute top-1/2 right-0 transform translate-x-1/2 -translate-y-1/2">
+                  <div className="w-6 h-0.5 bg-whiff-lime"></div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        
+        <div className="mt-12 bg-black text-white rounded-xl p-8 shadow-lg">
+          <div className="flex flex-col md:flex-row items-center justify-between">
+            <div className="md:w-2/3 mb-6 md:mb-0">
+              <h3 className="text-2xl font-bold mb-2">Smell like YOU, on your budget</h3>
+              <p className="text-gray-300">Our recommendations adapt to your preferences, not the other way around.</p>
+              <ul className="mt-4 space-y-2">
+                <li className="flex items-center">
+                  <CheckCircle className="text-whiff-lime mr-2" size={20} />
+                  <span>No more blind purchases</span>
+                </li>
+                <li className="flex items-center">
+                  <CheckCircle className="text-whiff-lime mr-2" size={20} />
+                  <span>Options for every price point</span>
+                </li>
+                <li className="flex items-center">
+                  <CheckCircle className="text-whiff-lime mr-2" size={20} />
+                  <span>Accounts for skin chemistry differences</span>
+                </li>
+              </ul>
+            </div>
+            <div className="md:w-1/3 flex justify-center">
+              <img 
+                src="/lovable-uploads/b8149c41-09a5-45e6-8125-85fde9adf558.png"
+                alt="Whiff Logo" 
+                className="w-40 h-40 object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default HowItWorksSection;
