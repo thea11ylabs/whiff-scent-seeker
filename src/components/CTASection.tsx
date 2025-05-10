@@ -17,8 +17,8 @@ const CTASection = () => {
             size="lg" 
             className="bg-whiff-lime text-black hover:bg-whiff-lime/80"
           >
-            <Link to="/quiz">
-              Try Whiff Now <ArrowRight className="ml-2 h-5 w-5" />
+            <Link to="/coming-soon">
+              Join Waitlist <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
           </Button>
         </div>

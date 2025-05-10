@@ -24,8 +24,8 @@ const HeroSection = () => {
                   size="lg" 
                   className="bg-black text-white hover:bg-whiff-dark-gray"
                 >
-                  <Link to="/quiz">
-                    Try Whiff <ArrowRight className="ml-2 h-5 w-5" />
+                  <Link to="/coming-soon">
+                    Join Waitlist <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>
                 <Button 
