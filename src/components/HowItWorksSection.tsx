@@ -1,5 +1,5 @@
 
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, ArrowRight } from 'lucide-react';
 
 const HowItWorksSection = () => {
   const steps = [
@@ -35,15 +35,19 @@ const HowItWorksSection = () => {
           </p>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 relative">
           {steps.map((step, index) => (
             <div key={index} className="bg-white rounded-xl shadow-md p-6 relative">
-              <div className="text-4xl font-bold text-whiff-lime/40 mb-4">{step.number}</div>
+              <div className="text-4xl font-bold text-whiff-lime mb-4">{step.number}</div>
               <h3 className="font-bold text-xl mb-2">{step.title}</h3>
               <p className="text-gray-600">{step.description}</p>
+              
+              {/* Arrow pointing to the next card */}
               {index < steps.length - 1 && (
-                <div className="hidden lg:block absolute top-1/2 right-0 transform translate-x-1/2 -translate-y-1/2">
-                  <div className="w-6 h-0.5 bg-whiff-lime"></div>
+                <div className="hidden lg:flex absolute top-1/2 -right-4 transform translate-x-0 -translate-y-1/2 z-10">
+                  <div className="bg-black rounded-full p-2 shadow-md">
+                    <ArrowRight className="text-whiff-lime h-5 w-5" />
+                  </div>
                 </div>
               )}
             </div>
