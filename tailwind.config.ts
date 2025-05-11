@@ -1,5 +1,6 @@
 
 import type { Config } from "tailwindcss";
+import animatePlugin from 'tailwindcss-animate'
 
 export default {
 	darkMode: ["class"],
@@ -27,6 +28,8 @@ export default {
 				foreground: 'hsl(var(--foreground))',
 				whiff: {
 					lime: '#c9fb03',
+					'lime-dark': '#84CC16',
+					'brand-magenta': "#A00087",
 					black: '#000000',
 					gray: '#f5f5f5',
 					'dark-gray': '#222222',
@@ -121,5 +124,5 @@ export default {
 			}
 		}
 	},
-	plugins: [require("tailwindcss-animate")],
+	plugins: [animatePlugin],
 } satisfies Config;
