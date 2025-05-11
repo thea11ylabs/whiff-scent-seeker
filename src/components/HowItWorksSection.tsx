@@ -1,5 +1,6 @@
 
 import { CheckCircle, ArrowRight } from 'lucide-react';
+import { Card, CardContent } from "@/components/ui/card";
 
 const HowItWorksSection = () => {
   const steps = [
@@ -37,20 +38,27 @@ const HowItWorksSection = () => {
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 relative">
           {steps.map((step, index) => (
-            <div key={index} className="bg-white rounded-xl shadow-md p-6 relative">
-              <div className="text-4xl font-bold text-whiff-lime mb-4">{step.number}</div>
-              <h3 className="font-bold text-xl mb-2">{step.title}</h3>
-              <p className="text-gray-600">{step.description}</p>
-              
-              {/* Arrow pointing to the next card */}
-              {index < steps.length - 1 && (
-                <div className="hidden lg:flex absolute top-1/2 -right-4 transform translate-x-0 -translate-y-1/2 z-10">
-                  <div className="bg-black rounded-full p-2 shadow-md">
-                    <ArrowRight className="text-whiff-lime h-5 w-5" />
-                  </div>
+            <Card key={index} className="border-none shadow-md relative overflow-visible">
+              <CardContent className="p-6">
+                <div className="flex items-center mb-4">
+                  <span className="bg-black text-white rounded-full w-10 h-10 flex items-center justify-center font-bold text-lg">
+                    {step.number}
+                  </span>
+                  <div className="h-1 bg-whiff-lime w-16 ml-2 hidden lg:block"></div>
                 </div>
-              )}
-            </div>
+                <h3 className="font-bold text-xl mb-2">{step.title}</h3>
+                <p className="text-gray-600">{step.description}</p>
+                
+                {/* Arrow pointing to the next card */}
+                {index < steps.length - 1 && (
+                  <div className="hidden lg:flex absolute top-1/2 -right-4 transform -translate-y-1/2 z-10">
+                    <div className="bg-black rounded-full p-2 shadow-md">
+                      <ArrowRight className="text-white h-5 w-5" />
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           ))}
         </div>
         
