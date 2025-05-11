@@ -1,211 +1,305 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import HowItWorksSection from "@/components/HowItWorksSection";
 import CTASection from "@/components/CTASection";
 import { motion } from "framer-motion";
-import { CheckCircle } from "lucide-react";
+import {
+  CheckCircle,
+  ArrowRight,
+  Sparkles,
+  Database,
+  Users,
+} from "lucide-react";
+
+const fadeIn = {
+  hidden: { opacity: 0, y: 20 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      delay: i * 0.1,
+      duration: 0.5,
+    },
+  }),
+};
 
 const HowItWorks = () => {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
       <Navbar />
 
       <div className="pt-20">
         {/* Hero Section */}
-        <section className="py-16 bg-whiff-lime/10">
-          <div className="container mx-auto px-4">
-            <div className="max-w-3xl mx-auto text-center">
-              <motion.h1
-                className="text-4xl md:text-5xl font-bold mb-6"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-              >
-                How Whiff Makes Fragrance Simple
-              </motion.h1>
-              <motion.p
-                className="text-xl text-gray-600"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-              >
-                Our smart algorithm takes the guesswork out of fragrance
-                shopping, giving you personalized recommendations in minutes.
-              </motion.p>
+        <section className="py-20 bg-gradient-to-br from-whiff-lime/5 to-whiff-lime/20 relative overflow-hidden">
+          <div className="absolute inset-0 bg-[url('/placeholder.svg')] opacity-5 bg-repeat"></div>
+          <div className="container mx-auto px-4 relative z-10">
+            <div className="max-w-4xl mx-auto">
+              <div className="flex flex-col md:flex-row items-center gap-8">
+                <div className="md:w-1/2">
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.5 }}
+                    className="relative"
+                  >
+                    <div className="absolute -top-6 -right-6 w-24 h-24 bg-whiff-lime rounded-full blur-3xl opacity-30"></div>
+                    <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-whiff-magenta rounded-full blur-3xl opacity-20"></div>
+                    <img
+                      src="/lovable-uploads/hero-illustration.png"
+                      alt="Fragrance personalization illustration"
+                      className="rounded-2xl shadow-xl relative z-10 w-full"
+                    />
+                  </motion.div>
+                </div>
+                <div className="md:w-1/2 mt-8 md:mt-0">
+                  <motion.span
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.5 }}
+                    className="inline-block px-4 py-1 rounded-full bg-whiff-lime/20 text-whiff-magenta border border-whiff-lime/30 text-sm font-medium mb-4"
+                  >
+                    Our Process
+                  </motion.span>
+                  <motion.h1
+                    className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-whiff-black via-whiff-magenta to-whiff-black bg-clip-text text-transparent"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.1 }}
+                  >
+                    How Whiff Makes Fragrance Simple
+                  </motion.h1>
+                  <motion.p
+                    className="text-xl text-gray-600 mb-6"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.2 }}
+                  >
+                    Our smart algorithm takes the guesswork out of fragrance
+                    shopping, giving you personalized recommendations in
+                    minutes.
+                  </motion.p>
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.3 }}
+                  >
+                    <button className="px-6 py-3 bg-whiff-magenta text-white rounded-full flex items-center gap-2 hover:bg-whiff-magenta/90 transition shadow-lg hover:shadow-xl">
+                      Take the Quiz <ArrowRight size={16} />
+                    </button>
+                  </motion.div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <HowItWorksSection />
+        {/* Process Steps */}
+        <section className="py-20 bg-white">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-16">
+                <motion.span
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5 }}
+                  className="inline-block px-4 py-1 rounded-full bg-whiff-lime/20 text-whiff-magenta border border-whiff-lime/30 text-sm font-medium mb-4"
+                >
+                  3 Simple Steps
+                </motion.span>
+                <motion.h2
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5 }}
+                  className="text-3xl md:text-4xl font-bold mb-4"
+                >
+                  From Confusion to Confidence
+                </motion.h2>
+                <motion.p
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: 0.1 }}
+                  className="text-xl text-gray-600 max-w-2xl mx-auto"
+                >
+                  We've simplified the fragrance discovery process into three
+                  easy steps
+                </motion.p>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-8">
+                {[
+                  {
+                    icon: <Users className="h-10 w-10 text-whiff-magenta" />,
+                    title: "Take Our Quiz",
+                    description:
+                      "Answer a few simple questions about your preferences and personality",
+                    number: "01",
+                  },
+                  {
+                    icon: <Database className="h-10 w-10 text-whiff-magenta" />,
+                    title: "Our Algorithm Works",
+                    description:
+                      "Our algorithm matches your profile with thousands of fragrances",
+                    number: "02",
+                  },
+                  {
+                    icon: <Sparkles className="h-10 w-10 text-whiff-magenta" />,
+                    title: "Get Recommendations",
+                    description:
+                      "Receive personalized fragrance suggestions perfectly suited to you",
+                    number: "03",
+                  },
+                ].map((step, i) => (
+                  <motion.div
+                    key={i}
+                    custom={i}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={{ once: true }}
+                    variants={fadeIn}
+                    className="relative bg-gray-50 rounded-2xl p-8 border border-gray-100 shadow-sm hover:shadow-md transition-all group"
+                  >
+                    <div className="absolute -top-5 -right-2 bg-whiff-lime/20 text-whiff-magenta text-5xl font-bold opacity-30 pointer-events-none">
+                      {step.number}
+                    </div>
+                    <div className="rounded-xl bg-whiff-lime/10 p-4 inline-flex items-center justify-center mb-6">
+                      {step.icon}
+                    </div>
+                    <h3 className="text-xl font-bold mb-3">{step.title}</h3>
+                    <p className="text-gray-600">{step.description}</p>
+                    <div className="absolute bottom-0 left-0 h-1 bg-whiff-lime w-0 group-hover:w-full transition-all duration-300 rounded-b-2xl"></div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Detailed Process */}
-        <section className="py-16 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="max-w-3xl mx-auto">
-              <h2 className="text-3xl font-bold mb-12 text-center">
-                The Science Behind Our Recommendations
-              </h2>
+        <section className="py-20 bg-gray-50 relative">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-whiff-lime/10 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-whiff-magenta/5 rounded-full blur-3xl"></div>
+          <div className="container mx-auto px-4 relative z-10">
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-16">
+                <motion.span
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5 }}
+                  className="inline-block px-4 py-1 rounded-full bg-whiff-lime/20 text-whiff-magenta border border-whiff-lime/30 text-sm font-medium mb-4"
+                >
+                  Behind the Scenes
+                </motion.span>
+                <motion.h2
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5 }}
+                  className="text-3xl md:text-4xl font-bold mb-4"
+                >
+                  The Science Behind Our Recommendations
+                </motion.h2>
+              </div>
 
-              <div className="space-y-12">
-                <div className="flex flex-col md:flex-row gap-8">
-                  <div className="md:w-1/3">
-                    <div className="bg-whiff-lime/10 rounded-lg p-6 h-full">
-                      <h3 className="text-xl font-bold mb-4">
-                        Data Collection
+              <div className="space-y-16">
+                {[
+                  {
+                    title: "Data Collection",
+                    description:
+                      "We gather your preferences through our interactive quiz, including scent families, budget, and personality factors.",
+                    image: "/lovable-uploads/results-sample.png",
+                    points: [
+                      "Our questions are designed by fragrance experts to capture the nuances of scent preference",
+                      "Each response helps narrow down options from thousands of possibilities",
+                      "We consider factors often overlooked in traditional fragrance shopping",
+                    ],
+                    isReversed: false,
+                  },
+                  {
+                    title: "Matching Algorithm",
+                    description:
+                      "Our proprietary algorithm analyzes your inputs against our extensive fragrance database.",
+                    image: "/lovable-uploads/hero-illustration.png",
+                    points: [
+                      "We've analyzed thousands of fragrances and categorized them by notes, longevity, and occasion",
+                      "Our recommendations consider both the scientific composition of scents and subjective preferences",
+                      "We continuously improve our algorithm based on user feedback",
+                    ],
+                    isReversed: true,
+                  },
+                  {
+                    title: "Personalized Results",
+                    description:
+                      "We deliver a curated selection of fragrances that match your unique preferences and budget.",
+                    image: "/lovable-uploads/results-sample.png",
+                    points: [
+                      "No overwhelming options - just a focused selection that's right for you",
+                      "Each recommendation includes detailed information about why it matches your preferences",
+                      "Direct links to purchase options, with price comparisons across retailers",
+                    ],
+                    isReversed: false,
+                  },
+                ].map((section, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                    className={`flex flex-col ${
+                      section.isReversed ? "md:flex-row-reverse" : "md:flex-row"
+                    } gap-12 items-center`}
+                  >
+                    <div className="md:w-2/5">
+                      <div className="relative">
+                        <div className="absolute inset-0 bg-whiff-magenta/10 blur-2xl rounded-full transform -translate-y-1/4"></div>
+                        <img
+                          src={section.image}
+                          alt={section.title}
+                          className="w-full rounded-2xl shadow-lg border-4 border-white relative z-10"
+                        />
+                        <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-whiff-lime rounded-full opacity-20"></div>
+                      </div>
+                    </div>
+                    <div className="md:w-3/5">
+                      <h3 className="text-2xl font-bold mb-3 inline-flex items-center gap-2">
+                        <span className="w-8 h-8 rounded-full bg-whiff-lime/20 text-whiff-magenta flex items-center justify-center text-sm">
+                          {i + 1}
+                        </span>
+                        {section.title}
                       </h3>
-                      <p className="text-gray-600">
-                        We gather your preferences through our interactive quiz,
-                        including scent families, budget, and personality
-                        factors.
+                      <p className="text-gray-600 mb-6 text-lg">
+                        {section.description}
                       </p>
+                      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <h4 className="text-lg font-semibold mb-4">
+                          Why This Matters
+                        </h4>
+                        <div className="space-y-3">
+                          {section.points.map((point, j) => (
+                            <motion.div
+                              key={j}
+                              custom={j}
+                              initial="hidden"
+                              whileInView="visible"
+                              viewport={{ once: true }}
+                              variants={fadeIn}
+                              className="flex items-start"
+                            >
+                              <CheckCircle
+                                className="text-whiff-lime mr-3 mt-1 flex-shrink-0"
+                                size={20}
+                              />
+                              <span className="text-gray-700">{point}</span>
+                            </motion.div>
+                          ))}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <div className="md:w-2/3">
-                    <div className="bg-gray-50 rounded-lg p-6">
-                      <h3 className="text-xl font-bold mb-4">
-                        Why This Matters
-                      </h3>
-                      <ul className="space-y-2">
-                        <li className="flex items-start">
-                          <CheckCircle
-                            className="text-whiff-lime mr-2 mt-1 flex-shrink-0"
-                            size={20}
-                          />
-                          <span>
-                            Our questions are designed by fragrance experts to
-                            capture the nuances of scent preference
-                          </span>
-                        </li>
-                        <li className="flex items-start">
-                          <CheckCircle
-                            className="text-whiff-lime mr-2 mt-1 flex-shrink-0"
-                            size={20}
-                          />
-                          <span>
-                            Each response helps narrow down options from
-                            thousands of possibilities
-                          </span>
-                        </li>
-                        <li className="flex items-start">
-                          <CheckCircle
-                            className="text-whiff-lime mr-2 mt-1 flex-shrink-0"
-                            size={20}
-                          />
-                          <span>
-                            We consider factors often overlooked in traditional
-                            fragrance shopping
-                          </span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-col md:flex-row gap-8">
-                  <div className="md:w-1/3">
-                    <div className="bg-whiff-lime/10 rounded-lg p-6 h-full">
-                      <h3 className="text-xl font-bold mb-4">
-                        Matching Algorithm
-                      </h3>
-                      <p className="text-gray-600">
-                        Our proprietary algorithm analyzes your inputs against
-                        our extensive fragrance database.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="md:w-2/3">
-                    <div className="bg-gray-50 rounded-lg p-6">
-                      <h3 className="text-xl font-bold mb-4">
-                        Why This Matters
-                      </h3>
-                      <ul className="space-y-2">
-                        <li className="flex items-start">
-                          <CheckCircle
-                            className="text-whiff-lime mr-2 mt-1 flex-shrink-0"
-                            size={20}
-                          />
-                          <span>
-                            We've analyzed thousands of fragrances and
-                            categorized them by notes, longevity, and occasion
-                          </span>
-                        </li>
-                        <li className="flex items-start">
-                          <CheckCircle
-                            className="text-whiff-lime mr-2 mt-1 flex-shrink-0"
-                            size={20}
-                          />
-                          <span>
-                            Our recommendations consider both the scientific
-                            composition of scents and subjective preferences
-                          </span>
-                        </li>
-                        <li className="flex items-start">
-                          <CheckCircle
-                            className="text-whiff-lime mr-2 mt-1 flex-shrink-0"
-                            size={20}
-                          />
-                          <span>
-                            We continuously improve our algorithm based on user
-                            feedback
-                          </span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-col md:flex-row gap-8">
-                  <div className="md:w-1/3">
-                    <div className="bg-whiff-lime/10 rounded-lg p-6 h-full">
-                      <h3 className="text-xl font-bold mb-4">
-                        Personalized Results
-                      </h3>
-                      <p className="text-gray-600">
-                        We deliver a curated selection of fragrances that match
-                        your unique preferences and budget.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="md:w-2/3">
-                    <div className="bg-gray-50 rounded-lg p-6">
-                      <h3 className="text-xl font-bold mb-4">
-                        Why This Matters
-                      </h3>
-                      <ul className="space-y-2">
-                        <li className="flex items-start">
-                          <CheckCircle
-                            className="text-whiff-lime mr-2 mt-1 flex-shrink-0"
-                            size={20}
-                          />
-                          <span>
-                            No overwhelming options - just a focused selection
-                            that's right for you
-                          </span>
-                        </li>
-                        <li className="flex items-start">
-                          <CheckCircle
-                            className="text-whiff-lime mr-2 mt-1 flex-shrink-0"
-                            size={20}
-                          />
-                          <span>
-                            Each recommendation includes detailed information
-                            about why it matches your preferences
-                          </span>
-                        </li>
-                        <li className="flex items-start">
-                          <CheckCircle
-                            className="text-whiff-lime mr-2 mt-1 flex-shrink-0"
-                            size={20}
-                          />
-                          <span>
-                            Direct links to purchase options, with price
-                            comparisons across retailers
-                          </span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
+                  </motion.div>
+                ))}
               </div>
             </div>
           </div>
