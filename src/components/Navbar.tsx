@@ -52,7 +52,7 @@ const Navbar = () => {
             asChild
             className="bg-black text-white hover:bg-whiff-dark-gray"
           >
-            <Link to="/quiz">Try Whiff</Link>
+            <Link to="/coming-soon">Try Whiff</Link>
           </Button>
         </div>
 
@@ -82,7 +82,7 @@ const Navbar = () => {
             <Link to="/about" className="text-black hover:text-whiff-lime py-2 px-4" onClick={() => setIsMenuOpen(false)}>
               About
             </Link>
-            <Link to="/quiz" className="bg-black text-white py-2 px-4 rounded-md" onClick={() => setIsMenuOpen(false)}>
+            <Link to="/coming-soon" className="bg-black text-white py-2 px-4 rounded-md" onClick={() => setIsMenuOpen(false)}>
               Try Whiff
             </Link>
           </div>
