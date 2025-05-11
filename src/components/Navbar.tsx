@@ -39,12 +39,6 @@ const Navbar = () => {
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center space-x-8">
           <Link
-            to="/"
-            className="text-black hover:text-whiff-lime transition-colors font-medium"
-          >
-            Home
-          </Link>
-          <Link
             to="/how-it-works"
             className="text-black hover:text-whiff-lime transition-colors font-medium"
           >

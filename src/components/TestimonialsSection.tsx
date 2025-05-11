@@ -92,7 +92,7 @@ const TestimonialsSection = () => {
                             key={i}
                             className={`w-5 h-5 ${
                               i < testimonial.rating
-                                ? "text-whiff-lime fill-whiff-lime"
+                                ? "text-whiff-lime-dark fill-whiff-lime-dark"
                                 : "text-gray-300 fill-gray-300"
                             }`}
                           />

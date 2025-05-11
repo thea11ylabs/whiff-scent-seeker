@@ -36,7 +36,7 @@ const HowItWorksSection = () => {
     >
       <div className="container mx-auto px-4">
         <div className="text-center mb-16 lg:mb-24">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-brand-magenta dark:text-pink-400">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-black dark:text-white">
             How Whiff Works
           </h2>
           <p className="text-neutral-800/80 dark:text-neutral-100/80 max-w-2xl mx-auto">
@@ -73,7 +73,7 @@ const HowItWorksSection = () => {
                 {/* Step content */}
                 <Card className="w-full lg:w-2/3 bg-white dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700 shadow-lg rounded-xl transform transition-transform duration-300 hover:scale-105 hover:shadow-xl">
                   <CardContent className="p-8">
-                    <h3 className="font-bold text-2xl md:text-3xl mb-4 text-brand-magenta dark:text-pink-400">
+                    <h3 className="font-bold text-2xl md:text-3xl mb-4 text-black dark:text-pink-400">
                       {step.title}
                     </h3>
                     <p className="text-neutral-800/80 dark:text-neutral-100/80 text-lg">
@@ -120,9 +120,9 @@ const HowItWorksSection = () => {
             </div>
             <div className="md:w-1/3 flex justify-center">
               <img
-                src="/lovable-uploads/b8149c41-09a5-45e6-8125-85fde9adf558.png"
+                src="/lovable-uploads/results-sample.png"
                 alt="Whiff Logo"
-                className="w-32 h-32 md:w-40 md:h-40 object-contain"
+                className="w-32 h-32 md:w-64 md:h-64 object-contain"
               />
             </div>
           </div>

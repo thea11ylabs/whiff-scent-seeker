@@ -29,7 +29,7 @@ export default {
 				whiff: {
 					lime: '#c9fb03',
 					'lime-dark': '#84CC16',
-					'brand-magenta': "#A00087",
+					'magenta': "#aa0082",
 					black: '#000000',
 					gray: '#f5f5f5',
 					'dark-gray': '#222222',
