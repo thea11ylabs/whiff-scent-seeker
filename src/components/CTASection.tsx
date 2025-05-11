@@ -20,7 +20,7 @@ const CTASection = () => {
             className="bg-whiff-lime text-black hover:bg-whiff-lime/80"
           >
             <Link to="/coming-soon">
-              Try Whiff <ArrowRight className="ml-2 h-5 w-5" />
+              Find Your Signature Scent <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
           </Button>
         </div>

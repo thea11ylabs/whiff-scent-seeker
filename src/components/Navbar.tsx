@@ -40,13 +40,13 @@ const Navbar = () => {
         <div className="hidden md:flex items-center space-x-8">
           <Link
             to="/how-it-works"
-            className="text-black hover:text-whiff-lime transition-colors font-medium"
+            className="text-black hover:text-whiff-lime-dark transition-colors font-medium"
           >
             How It Works
           </Link>
           <Link
             to="/about"
-            className="text-black hover:text-whiff-lime transition-colors font-medium"
+            className="text-black hover:text-whiff-lime-dark transition-colors font-medium"
           >
             About
           </Link>
