@@ -29,7 +29,8 @@ export default {
 					lime: '#c9fb03',
 					black: '#000000',
 					gray: '#f5f5f5',
-					'dark-gray': '#333333'
+					'dark-gray': '#222222',
+					'darker-gray': '#1A1A1A'
 				},
 				primary: {
 					DEFAULT: 'hsl(var(--primary))',
