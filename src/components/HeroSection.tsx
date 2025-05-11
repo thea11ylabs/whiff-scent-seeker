@@ -24,8 +24,8 @@ const HeroSection = () => {
                   size="lg" 
                   className="bg-black text-white hover:bg-whiff-dark-gray"
                 >
-                  <Link to="/coming-soon">
-                    Join Waitlist <ArrowRight className="ml-2 h-5 w-5" />
+                  <Link to="/quiz">
+                    Try Whiff <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>
                 <Button 
@@ -46,17 +46,23 @@ const HeroSection = () => {
               <div className="absolute inset-0 rounded-full bg-whiff-lime/20 animate-pulse-light"></div>
               <div className="absolute inset-4 rounded-full bg-whiff-lime/30 animate-pulse-light animation-delay-150"></div>
               <div className="absolute inset-0 flex items-center justify-center">
-                <img
-                  src="/lovable-uploads/522a4bba-877f-4d94-b1c6-90feac2c0960.png"
-                  alt="Whiff Logo"
-                  className="w-48 h-48 md:w-64 md:h-64 object-contain animate-wave"
-                />
+                <div className="w-64 h-64 md:w-80 md:h-80 relative animate-wave">
+                  <img
+                    src="/lovable-uploads/522a4bba-877f-4d94-b1c6-90feac2c0960.png"
+                    alt="Whiff Logo"
+                    className="w-24 h-24 md:w-32 md:h-32 object-contain absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"
+                  />
+                  <div className="absolute inset-0 border-4 border-whiff-lime rounded-full opacity-20"></div>
+                  <div className="absolute top-0 left-1/4 w-12 h-12 bg-whiff-lime/30 rounded-full animate-pulse-light"></div>
+                  <div className="absolute bottom-1/4 right-0 w-16 h-16 bg-whiff-lime/20 rounded-full animate-pulse-light animation-delay-150"></div>
+                  <div className="absolute bottom-0 left-1/3 w-10 h-10 bg-whiff-lime/40 rounded-full animate-pulse-light animation-delay-300"></div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-white to-transparent"></div>
+      <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent"></div>
     </div>
   );
 };

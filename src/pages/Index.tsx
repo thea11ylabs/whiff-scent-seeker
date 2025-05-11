@@ -12,6 +12,7 @@ const Index = () => {
     <div className="min-h-screen">
       <Navbar />
       <HeroSection />
+      <div className="py-8 bg-gradient-to-b from-white to-gray-50"></div>
       <FeaturesSection />
       <HowItWorksSection />
       <TestimonialsSection />
