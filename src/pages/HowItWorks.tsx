@@ -9,6 +9,8 @@ import {
   Database,
   Users,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
 const fadeIn = {
   hidden: { opacity: 0, y: 20 },
@@ -82,9 +84,10 @@ const HowItWorks = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.3 }}
                   >
-                    <button className="px-6 py-3 bg-whiff-magenta text-white rounded-full flex items-center gap-2 hover:bg-whiff-magenta/90 transition shadow-lg hover:shadow-xl">
-                      Take the Quiz <ArrowRight size={16} />
-                    </button>
+                    <Button className="px-6 py-3 bg-whiff-magenta text-white rounded-full flex items-center gap-2 hover:bg-whiff-magenta/90 transition shadow-lg hover:shadow-xl">
+                      <Link to="/quiz">Take the Quiz</Link>
+                      <ArrowRight size={16} />
+                    </Button>
                   </motion.div>
                 </div>
               </div>
