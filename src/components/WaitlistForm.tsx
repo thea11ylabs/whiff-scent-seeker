@@ -1,20 +1,13 @@
-import { useState } from "react";
+
+import { useState } from 'react';
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/lib/supabaseClient";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters" }),
@@ -38,52 +31,19 @@ const WaitlistForm = () => {
 
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);
-
-    // Insert into Supabase
-    const { error } = await supabase
-      .from("waitlist")
-      .insert([{ name: values.name, email: values.email }]);
-
-    if (!error) {
-      try {
-        // Call Edge Function to send email
-        const { error: emailError } = await supabase.functions.invoke(
-          "send-waitlist-email",
-          {
-            body: {
-              name: values.name,
-              email: values.email,
-            },
-          }
-        );
-
-        if (emailError) {
-          console.error("Failed to send welcome email:", emailError);
-          // Still show success to user since they're on the waitlist
-        }
-
-        setIsSubmitted(true);
-        toast({
-          title: "You're on the list!",
-          description: "You'll be notified when Whiff launches.",
-        });
-      } catch (e) {
-        console.error("Error calling Edge Function:", e);
-        // Still show success to user since they're on the waitlist
-        setIsSubmitted(true);
-        toast({
-          title: "You're on the list!",
-          description: "You'll be notified when Whiff launches.",
-        });
-      }
-    } else {
-      toast({
-        title: "Submission failed",
-        description: "Please try again later.",
-        variant: "destructive",
-      });
-    }
+    
+    // Simulate API call with timeout
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    
+    console.log("Form submitted with values:", values);
+    
     setIsSubmitting(false);
+    setIsSubmitted(true);
+    
+    toast({
+      title: "You're on the list!",
+      description: "We'll notify you when Whiff launches.",
+    });
   };
 
   return (
@@ -104,7 +64,7 @@ const WaitlistForm = () => {
                 </FormItem>
               )}
             />
-
+            
             <FormField
               control={form.control}
               name="email"
@@ -112,19 +72,15 @@ const WaitlistForm = () => {
                 <FormItem>
                   <FormLabel>Email</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="you@example.com"
-                      type="email"
-                      {...field}
-                    />
+                    <Input placeholder="you@example.com" type="email" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-
-            <Button
-              type="submit"
+            
+            <Button 
+              type="submit" 
               className="w-full bg-black text-white hover:bg-whiff-dark-gray"
               disabled={isSubmitting}
             >
@@ -144,8 +100,7 @@ const WaitlistForm = () => {
           <CheckCircle2 className="mx-auto h-12 w-12 text-whiff-lime" />
           <h3 className="text-xl font-bold">You're on the list!</h3>
           <p className="text-gray-600">
-            Thank you for your interest in Whiff. We'll notify you when we
-            launch!
+            Thank you for your interest in Whiff. We'll notify you when we launch!
           </p>
         </div>
       )}
