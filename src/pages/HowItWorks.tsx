@@ -161,17 +161,26 @@ const HowItWorks = () => {
                     whileInView="visible"
                     viewport={{ once: true }}
                     variants={fadeIn}
-                    className="relative bg-gray-50 rounded-2xl p-8 border border-gray-100 shadow-sm hover:shadow-md transition-all group"
+                    className="relative flex flex-col items-center"
                   >
-                    <div className="absolute -top-5 -right-2 bg-whiff-lime/20 text-whiff-magenta text-5xl font-bold opacity-30 pointer-events-none">
-                      {step.number}
+                    {/* Step number floating above card */}
+                    <div className="absolute -top-8 left-1/2 -translate-x-1/2 z-10">
+                      <span className="text-4xl md:text-5xl font-bold text-whiff-magenta bg-whiff-lime/30 rounded-full px-5 py-1 shadow-md border-2 border-white">
+                        {step.number}
+                      </span>
                     </div>
-                    <div className="rounded-xl bg-whiff-lime/10 p-4 inline-flex items-center justify-center mb-6">
-                      {step.icon}
+                    <div className="bg-gray-50 rounded-2xl p-10 pt-16 border border-gray-100 shadow-sm hover:shadow-md transition-all group w-full flex flex-col items-center min-h-[280px]">
+                      <div className="rounded-xl bg-whiff-lime/10 p-4 inline-flex items-center justify-center mb-6">
+                        {step.icon}
+                      </div>
+                      <h3 className="text-xl font-bold mb-3 text-center">
+                        {step.title}
+                      </h3>
+                      <p className="text-gray-600 text-center">
+                        {step.description}
+                      </p>
+                      <div className="absolute bottom-0 left-0 h-1 bg-whiff-lime w-0 group-hover:w-full transition-all duration-300 rounded-b-2xl"></div>
                     </div>
-                    <h3 className="text-xl font-bold mb-3">{step.title}</h3>
-                    <p className="text-gray-600">{step.description}</p>
-                    <div className="absolute bottom-0 left-0 h-1 bg-whiff-lime w-0 group-hover:w-full transition-all duration-300 rounded-b-2xl"></div>
                   </motion.div>
                 ))}
               </div>
@@ -212,7 +221,7 @@ const HowItWorks = () => {
                     title: "Data Collection",
                     description:
                       "We gather your preferences through our interactive quiz, including scent families, budget, and personality factors.",
-                    image: "/lovable-uploads/results-sample.png",
+                    image: "/lovable-uploads/take-quiz.png",
                     points: [
                       "Our questions are designed by fragrance experts to capture the nuances of scent preference",
                       "Each response helps narrow down options from thousands of possibilities",
@@ -224,7 +233,7 @@ const HowItWorks = () => {
                     title: "Matching Algorithm",
                     description:
                       "Our proprietary algorithm analyzes your inputs against our extensive fragrance database.",
-                    image: "/lovable-uploads/hero-illustration.png",
+                    image: "/lovable-uploads/matching-algorithms.svg",
                     points: [
                       "We've analyzed thousands of fragrances and categorized them by notes, longevity, and occasion",
                       "Our recommendations consider both the scientific composition of scents and subjective preferences",
@@ -236,7 +245,7 @@ const HowItWorks = () => {
                     title: "Personalized Results",
                     description:
                       "We deliver a curated selection of fragrances that match your unique preferences and budget.",
-                    image: "/lovable-uploads/results-sample.png",
+                    image: "/lovable-uploads/results.svg",
                     points: [
                       "No overwhelming options - just a focused selection that's right for you",
                       "Each recommendation includes detailed information about why it matches your preferences",
@@ -263,12 +272,11 @@ const HowItWorks = () => {
                           alt={section.title}
                           className="w-full rounded-2xl shadow-lg border-4 border-white relative z-10"
                         />
-                        <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-whiff-lime rounded-full opacity-20"></div>
                       </div>
                     </div>
                     <div className="md:w-3/5">
                       <h3 className="text-2xl font-bold mb-3 inline-flex items-center gap-2">
-                        <span className="w-8 h-8 rounded-full bg-whiff-lime/20 text-whiff-magenta flex items-center justify-center text-sm">
+                        <span className="w-8 h-8 rounded-full bg-whiff-lime/20 text-whiff-magenta flex items-center justify-center text-xl">
                           {i + 1}
                         </span>
                         {section.title}
@@ -292,7 +300,7 @@ const HowItWorks = () => {
                               className="flex items-start"
                             >
                               <CheckCircle
-                                className="text-whiff-lime mr-3 mt-1 flex-shrink-0"
+                                className="text-whiff-lime-dark mr-3 mt-1 flex-shrink-0"
                                 size={20}
                               />
                               <span className="text-gray-700">{point}</span>

@@ -189,13 +189,18 @@ const About = () => {
                 />
 
                 <AccordionItem
-                  question="How do you make money?"
-                  answer="We earn affiliate commissions when users purchase through our referral links. This doesn't affect our recommendations or increase prices for our users."
+                  question="Can Whiff recommend niche or indie fragrances?"
+                  answer="Absolutely! Our database includes mainstream, designer, niche, and indie fragrance houses. We believe in helping users discover options they might never have found on their own."
                 />
 
                 <AccordionItem
-                  question="Can Whiff recommend niche or indie fragrances?"
-                  answer="Absolutely! Our database includes mainstream, designer, niche, and indie fragrance houses. We believe in helping users discover options they might never have found on their own."
+                  question="How recent are your recommendations?"
+                  answer="We update our database weekly with new releases and discontinued fragrances. Our team of fragrance experts regularly reviews and verifies information to ensure accuracy."
+                />
+
+                <AccordionItem
+                  question="Do you offer samples or testers?"
+                  answer="While we don't sell samples directly, we provide information about where you can find testers and samples for our recommended fragrances. Many of our retail partners offer sample programs or tester bottles in-store."
                 />
               </div>
             </div>

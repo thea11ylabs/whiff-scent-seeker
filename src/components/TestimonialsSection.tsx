@@ -9,6 +9,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel"; // Added Carousel components
 import { Card, CardContent, CardHeader } from "@/components/ui/card"; // Added Card components
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const testimonials = [
   {
@@ -16,24 +17,32 @@ const testimonials = [
       "I've always been overwhelmed by fragrance shopping, but Whiff made it super easy to find something I actually love!",
     author: "Alex, 26",
     rating: 5,
+    image: "/lovable-uploads/testimonials/alex.jpg",
+    role: "Fragrance Enthusiast",
   },
   {
     quote:
       "The budget filter is a game-changer! Found an amazing scent within my price range that I've been wearing daily.",
     author: "Taylor, 22",
     rating: 5,
+    image: "/lovable-uploads/testimonials/taylor.jpg",
+    role: "College Student",
   },
   {
     quote:
       "I was skeptical at first, but the recommendations were spot-on! Love that it considered my skin chemistry.",
     author: "Jordan, 29",
     rating: 4,
+    image: "/lovable-uploads/testimonials/jordan.jpg",
+    role: "Tech Professional",
   },
   {
     quote:
       "Found my signature scent on the first try! The quiz was fun and didn't feel overwhelming.",
     author: "Morgan, 24",
     rating: 5,
+    image: "/lovable-uploads/testimonials/morgan.jpg",
+    role: "Creative Director",
   },
 ];
 
@@ -100,12 +109,28 @@ const TestimonialsSection = () => {
                       </div>
                     </CardHeader>
                     <CardContent className="flex-grow">
-                      <blockquote className="text-base italic text-gray-700 mb-4">
+                      <blockquote className="text-base italic text-gray-700 mb-6">
                         "{testimonial.quote}"
                       </blockquote>
-                      <p className="text-sm font-medium text-gray-900">
-                        - {testimonial.author}
-                      </p>
+                      <div className="flex items-center gap-4">
+                        <Avatar className="h-12 w-12">
+                          <AvatarImage
+                            src={testimonial.image}
+                            alt={testimonial.author}
+                          />
+                          <AvatarFallback>
+                            {testimonial.author.split(",")[0][0]}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="text-sm font-medium text-gray-900">
+                            {testimonial.author}
+                          </p>
+                          <p className="text-sm text-gray-500">
+                            {testimonial.role}
+                          </p>
+                        </div>
+                      </div>
                     </CardContent>
                   </Card>
                 </div>
