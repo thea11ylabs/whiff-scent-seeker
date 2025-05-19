@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import CTASection from "@/components/CTASection";
 import { motion } from "framer-motion";
 import { Plus, Minus } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 // Simple Accordion Component
 const AccordionItem = ({ question, answer }) => {
@@ -41,6 +41,23 @@ const AccordionItem = ({ question, answer }) => {
 };
 
 const About = () => {
+  useEffect(() => {
+    document.title = "About Whiff – Our Story, Mission & Team";
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute(
+        "content",
+        "Learn about Whiff's mission, story, and the passionate team revolutionizing fragrance discovery with smart recommendations."
+      );
+    } else {
+      const meta = document.createElement("meta");
+      meta.name = "description";
+      meta.content =
+        "Learn about Whiff's mission, story, and the passionate team revolutionizing fragrance discovery with smart recommendations.";
+      document.head.appendChild(meta);
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-white dark:bg-black text-black dark:text-white">
       <Navbar />
@@ -86,7 +103,8 @@ const About = () => {
                 Our Story
               </h2>
 
-              <div className="space-y-8 text-lg md:text-xl text-neutral-700 dark:text-neutral-300">
+              <div className="space-y-8 text-lg md:text-xl text-neutral-700 dark:text-neutral-300 bg-white/80 dark:bg-neutral-900/60 rounded-xl p-8 shadow-md">
+                <p>Dear Fragrance Explorer,</p>
                 <p>
                   The Whiff initiative is one born out of deep customer empathy
                   and an intention to solve for a simple frustration: the
@@ -97,26 +115,31 @@ const About = () => {
                   purchases, into an emotionally gratifying financial decision
                   through its proprietary solution.
                 </p>
-
                 <p>
-                  Our founder, a fragrance enthusiast and former scents retailer
-                  of over a decade, believes that no one should be compelled to
+                  As a fragrance enthusiast and former scents retailer of over a
+                  decade, I believe that no one should be compelled to
                   understand complex perfume terminology or memorize note
                   pyramids just to find scents that make them feel good and fit
-                  their lifestyle. Recognizing this gap, he began to help
+                  their lifestyle. Recognizing this gap, I began to help
                   numerous friends and family find their 'personal perfume' in
-                  an individual capacity. He then decided to replicate this on a
+                  an individual capacity. I then decided to replicate this on a
                   large scale and started Whiff with a single goal of being that
                   trusted friend who knows everything about perfumes and can
                   quickly recommend perfect options based on your preferences
                   and budget.
                 </p>
-
                 <p>
                   We have created a simple, engaging experience that makes
                   fragrance discovery accessible to everyone. No jargon, no
                   pretension—just personalized recommendations that work.
                 </p>
+                <div className="mt-8 text-right">
+                  <p className="italic">Warm regards,</p>
+                  <p className="font-bold text-xl text-whiff-magenta">
+                    [Founder's Name]
+                  </p>
+                  <p className="text-base text-neutral-500">Founder, Whiff</p>
+                </div>
               </div>
             </div>
           </div>
