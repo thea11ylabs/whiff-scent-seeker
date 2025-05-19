@@ -7,7 +7,7 @@ const FeatureSection = () => {
       icon: UserCheck,
       title: "Personalized Matches",
       description:
-        "Get recommendations based on your unique preferences, not what everyone else is wearing.",
+        "Get recommendations based on your unique preferences, not what everyone else is wearing. Also seamlessly find the perfect suggestions if you're gifting.",
     },
     {
       icon: Zap,

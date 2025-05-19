@@ -69,8 +69,10 @@ const About = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.1 }}
               >
-                We're making fragrance discovery fun, approachable, and
-                personalized.
+                We aim to revolutionize how people shop for fragrances by using
+                smart recommendations to simplify their journey from confusion
+                to confidence – pairing each person with scents that truly
+                resonate.
               </motion.p>
             </div>
           </div>
@@ -86,31 +88,34 @@ const About = () => {
 
               <div className="space-y-8 text-lg md:text-xl text-neutral-700 dark:text-neutral-300">
                 <p>
-                  Whiff was born from a simple frustration: finding the perfect
-                  fragrance is needlessly complicated. With thousands of options
-                  on the market, most people end up overwhelmed or disappointed
-                  with their purchases.
+                  The Whiff initiative is one born out of deep customer empathy
+                  and an intention to solve for a simple frustration: the
+                  needless complication with finding the perfect fragrance. With
+                  thousands of options out there in the market, most people end
+                  up overwhelmed or disappointed with their purchases. Whiff
+                  reverses this feeling of waste associated with unsatisfactory
+                  purchases, into an emotionally gratifying financial decision
+                  through its proprietary solution.
                 </p>
 
                 <p>
-                  Our founder, a fragrance enthusiast, realized that most people
-                  don't need to understand complex perfume terminology or
-                  memorize note pyramids — they just want to find scents that
-                  make them feel good and fit their lifestyle.
+                  Our founder, a fragrance enthusiast and former scents retailer
+                  of over a decade, believes that no one should be compelled to
+                  understand complex perfume terminology or memorize note
+                  pyramids just to find scents that make them feel good and fit
+                  their lifestyle. Recognizing this gap, he began to help
+                  numerous friends and family find their 'personal perfume' in
+                  an individual capacity. He then decided to replicate this on a
+                  large scale and started Whiff with a single goal of being that
+                  trusted friend who knows everything about perfumes and can
+                  quickly recommend perfect options based on your preferences
+                  and budget.
                 </p>
 
                 <p>
-                  So we built Whiff with a single mission: to be the trusted
-                  friend who knows everything about perfume and can quickly
-                  recommend perfect options based on your preferences and
-                  budget.
-                </p>
-
-                <p>
-                  We leverage technology to create a simple, engaging experience
-                  that makes fragrance discovery accessible to everyone. No
-                  jargon, no pretension—just personalized recommendations that
-                  work.
+                  We have created a simple, engaging experience that makes
+                  fragrance discovery accessible to everyone. No jargon, no
+                  pretension—just personalized recommendations that work.
                 </p>
               </div>
             </div>
@@ -180,7 +185,7 @@ const About = () => {
               <div className="space-y-8">
                 <AccordionItem
                   question="How accurate are Whiff's recommendations?"
-                  answer="Our algorithm has been trained on thousands of fragrances and user preferences. While scent is subjective, our users report over 85% satisfaction with their recommended fragrances."
+                  answer="Our users report over 90% satisfaction with their recommended fragrances."
                 />
 
                 <AccordionItem
@@ -190,7 +195,10 @@ const About = () => {
 
                 <AccordionItem
                   question="Can Whiff recommend niche or indie fragrances?"
-                  answer="Absolutely! Our database includes mainstream, designer, niche, and indie fragrance houses. We believe in helping users discover options they might never have found on their own."
+                  answer="Absolutely! Our database includes mainstream, designer, niche, and indie
+fragrance   houses.   We   have   also   optimized   our   directory   to   include
+suggestions from clean and natural perfumery because we believe in helping
+users discover options they might never have found on their own."
                 />
 
                 <AccordionItem

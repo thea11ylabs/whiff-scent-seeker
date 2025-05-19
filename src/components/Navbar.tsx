@@ -39,6 +39,12 @@ const Navbar = () => {
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center space-x-8">
           <Link
+            to="/"
+            className="text-black hover:text-whiff-lime-dark transition-colors font-medium"
+          >
+            Home
+          </Link>
+          <Link
             to="/how-it-works"
             className="text-black hover:text-whiff-lime-dark transition-colors font-medium"
           >
@@ -50,12 +56,6 @@ const Navbar = () => {
           >
             About
           </Link>
-          <Button
-            asChild
-            className="bg-black text-white hover:bg-whiff-dark-gray"
-          >
-            <Link to="/coming-soon">Try Whiff</Link>
-          </Button>
         </div>
 
         {/* Mobile Navigation Toggle */}
@@ -95,13 +95,6 @@ const Navbar = () => {
               onClick={() => setIsMenuOpen(false)}
             >
               About
-            </Link>
-            <Link
-              to="/coming-soon"
-              className="bg-black text-white py-2 px-4 rounded-md"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Try Whiff
             </Link>
           </div>
         </div>

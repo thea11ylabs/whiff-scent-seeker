@@ -83,12 +83,7 @@ const HowItWorks = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.3 }}
-                  >
-                    <Button className="px-6 py-3 bg-whiff-magenta text-white rounded-full flex items-center gap-2 hover:bg-whiff-magenta/90 transition shadow-lg hover:shadow-xl">
-                      <Link to="/quiz">Take the Quiz</Link>
-                      <ArrowRight size={16} />
-                    </Button>
-                  </motion.div>
+                  ></motion.div>
                 </div>
               </div>
             </div>
@@ -150,7 +145,7 @@ const HowItWorks = () => {
                     icon: <Sparkles className="h-10 w-10 text-whiff-magenta" />,
                     title: "Get Recommendations",
                     description:
-                      "Receive personalized fragrance suggestions perfectly suited to you",
+                      "Receive personalized fragrance suggestions perfectly suited to you, ranked based on relevance to your preference.",
                     number: "03",
                   },
                 ].map((step, i) => (
@@ -220,11 +215,15 @@ const HowItWorks = () => {
                   {
                     title: "Data Collection",
                     description:
-                      "We gather your preferences through our interactive quiz, including scent families, budget, and personality factors.",
-                    image: "/lovable-uploads/take-quiz.png",
+                      "We gather your preferences through our interactive quiz, including scentfamilies, budget, and personality factors. Our predictive analysis also factors " +
+                      "in fragrance dry- down to refine results.  ",
+                    image: "/lovable-uploads/data-input.svg",
                     points: [
-                      "Our questions are designed by fragrance experts to capture the nuances of scent preference",
-                      "Each response helps narrow down options from thousands of possibilities",
+                      "Our   questions   are   designed   by   fragrance   experts   to   capture   the " +
+                        "nuances of scent preference.The quizzes are inclusive, capturing " +
+                        "gamification for perfume lingo rookies.",
+                      "Each   response   helps   narrow   down   options   from   thousands   of possibilities",
+
                       "We consider factors often overlooked in traditional fragrance shopping",
                     ],
                     isReversed: false,
