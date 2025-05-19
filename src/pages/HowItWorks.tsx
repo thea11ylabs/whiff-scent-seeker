@@ -35,7 +35,7 @@ const HowItWorks = () => {
           <div className="absolute inset-0 bg-[url('/placeholder.svg')] opacity-5 bg-repeat"></div>
           <div className="container mx-auto px-4 relative z-10">
             <div className="max-w-4xl mx-auto">
-              <div className="flex flex-col md:flex-row items-center gap-8">
+              <div className="flex md:flex-row items-center gap-8 flex-col-reverse">
                 <div className="md:w-1/2">
                   <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
@@ -52,12 +52,12 @@ const HowItWorks = () => {
                     />
                   </motion.div>
                 </div>
-                <div className="md:w-1/2 mt-8 md:mt-0">
+                <div className="md:w-1/2 md:mt-0">
                   <motion.span
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.5 }}
-                    className="inline-block px-4 py-1 rounded-full bg-whiff-lime/20 text-whiff-magenta border border-whiff-lime/30 text-sm font-medium mb-4"
+                    className="px-4 py-1 rounded-full bg-whiff-lime/20 text-whiff-magenta border border-whiff-lime/30 text-sm font-medium mb-4 hidden md:inline-block"
                   >
                     Our Process
                   </motion.span>

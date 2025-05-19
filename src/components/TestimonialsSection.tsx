@@ -71,8 +71,8 @@ const TestimonialsSection = () => {
             What Our Users Say
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto">
-            Real feedback from fragrance enthusiasts who found their perfect
-            match with Whiff.
+            Feedback from fragrance enthusiasts who found their perfect match
+            with Whiff.
           </p>
         </div>
 

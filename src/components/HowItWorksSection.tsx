@@ -89,7 +89,7 @@ const HowItWorksSection = () => {
         {/* "Smell like YOU" card - kept the same as before */}
         <div className="rounded-xl p-8 md:p-12 shadow-xl bg-gradient-to-br from-whiff-lime via-whiff-lime-dark to-whiff-lime dark:from-whiff-lime-dark/80 dark:via-whiff-lime/80 dark:to-whiff-lime-dark/80">
           <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="md:w-2/3 text-center md:text-left">
+            <div className="md:w-2/3 text-left">
               <h3 className="text-2xl md:text-3xl font-bold mb-3 text-neutral-800 dark:text-neutral-900">
                 Smell like YOU, on your budget
               </h3>
@@ -103,10 +103,7 @@ const HowItWorksSection = () => {
                   "Options for every price point",
                   "Accounts for skin chemistry differences",
                 ].map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-center justify-center md:justify-start"
-                  >
+                  <li key={item} className="flex items-center justify-start">
                     <CheckCircle
                       className="text-neutral-800 dark:text-neutral-900 mr-2 flex-shrink-0"
                       size={20}
@@ -118,7 +115,7 @@ const HowItWorksSection = () => {
                 ))}
               </ul>
             </div>
-            <div className="md:w-1/3 flex justify-center">
+            <div className="md:w-1/3 justify-center hidden md:flex">
               <img
                 src="/lovable-uploads/results-sample.png"
                 alt="Whiff Logo"
