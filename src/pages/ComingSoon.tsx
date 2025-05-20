@@ -120,7 +120,7 @@ const ComingSoon = () => {
                   href="mailto:hello@whiff.app"
                   className="text-black dark:text-white underline underline-offset-2"
                 >
-                  hello@whiff.app
+                  hello@trywhiff.ca
                 </a>
               </p>
             </motion.div>
