@@ -103,8 +103,9 @@ const About = () => {
                 Our Story
               </h2>
 
-              <div className="space-y-8 text-lg md:text-xl text-neutral-700 dark:text-neutral-300 bg-white/80 dark:bg-neutral-900/60 rounded-xl p-8 shadow-md">
-                <p>Dear Fragrance Explorer,</p>
+              <div className="relative bg-white/80 dark:bg-neutral-900/60 rounded-xl p-8 shadow-lg shadow-whiff-dark-lime/30 border-l-8 border-whiff-dark-lime">
+                <p>To My Scent Lovers,</p>
+                <br />
                 <p>
                   The Whiff initiative is one born out of deep customer empathy
                   and an intention to solve for a simple frustration: the
@@ -115,6 +116,7 @@ const About = () => {
                   purchases, into an emotionally gratifying financial decision
                   through its proprietary solution.
                 </p>
+                <br />
                 <p>
                   As a fragrance enthusiast and former scents retailer of over a
                   decade, I believe that no one should be compelled to
@@ -128,6 +130,7 @@ const About = () => {
                   quickly recommend perfect options based on your preferences
                   and budget.
                 </p>
+                <br />
                 <p>
                   We have created a simple, engaging experience that makes
                   fragrance discovery accessible to everyone. No jargon, no
@@ -136,7 +139,7 @@ const About = () => {
                 <div className="mt-8 text-right">
                   <p className="italic">Warm regards,</p>
                   <p className="font-bold text-xl text-whiff-magenta">
-                    [Founder's Name]
+                    Clement
                   </p>
                   <p className="text-base text-neutral-500">Founder, Whiff</p>
                 </div>
