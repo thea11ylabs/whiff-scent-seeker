@@ -117,9 +117,7 @@ const About = () => {
                 </p>
                 <div className="mt-8 text-right">
                   <p className="italic">Warm regards,</p>
-                  <p className="font-bold text-xl text-whiff-magenta">
-                    Clement
-                  </p>
+                  <p className="font-bold text-xl text-whiff-magenta">Ose</p>
                   <p className="text-base text-neutral-500">Founder, Whiff</p>
                 </div>
               </div>
