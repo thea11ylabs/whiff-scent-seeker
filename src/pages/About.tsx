@@ -41,23 +41,6 @@ const AccordionItem = ({ question, answer }) => {
 };
 
 const About = () => {
-  useEffect(() => {
-    document.title = "About Whiff – Our Story, Mission & Team";
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        "content",
-        "Learn about Whiff's mission, story, and the passionate team revolutionizing fragrance discovery with smart recommendations."
-      );
-    } else {
-      const meta = document.createElement("meta");
-      meta.name = "description";
-      meta.content =
-        "Learn about Whiff's mission, story, and the passionate team revolutionizing fragrance discovery with smart recommendations.";
-      document.head.appendChild(meta);
-    }
-  }, []);
-
   return (
     <div className="min-h-screen bg-white dark:bg-black text-black dark:text-white">
       <Navbar />
@@ -99,10 +82,6 @@ const About = () => {
         <section className="py-20 lg:py-32">
           <div className="container mx-auto px-6">
             <div className="max-w-3xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold mb-12 md:mb-16">
-                Our Story
-              </h2>
-
               <div className="relative bg-white/80 dark:bg-neutral-900/60 rounded-xl p-8 shadow-lg shadow-whiff-dark-lime/30 border-l-8 border-whiff-dark-lime">
                 <p>To My Scent Lovers,</p>
                 <br />
