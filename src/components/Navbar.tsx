@@ -21,16 +21,25 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Determine if we should show white logo
+  const shouldShowWhiteLogo = !isScrolled && !isMenuOpen;
+
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? "bg-white shadow-md py-4" : "bg-transparent py-4"
+        isScrolled || isMenuOpen
+          ? "bg-white shadow-md py-4"
+          : "bg-transparent py-4"
       }`}
     >
       <div className="container mx-auto px-4 flex justify-between items-center">
         <Link to="/" className="flex items-center">
           <img
-            src="/lovable-uploads/white-logo.svg"
+            src={
+              shouldShowWhiteLogo
+                ? "/lovable-uploads/white-logo.svg"
+                : "/lovable-uploads/lemon-logo.svg"
+            }
             alt="Whiff Logo"
             className="h-10"
           />

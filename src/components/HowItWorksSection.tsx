@@ -116,11 +116,19 @@ const HowItWorksSection = () => {
               </ul>
             </div>
             <div className="md:w-1/3 justify-center hidden md:flex">
-              <img
-                src="/lovable-uploads/results-sample.png"
-                alt="Whiff Logo"
-                className="w-32 h-32 md:w-64 md:h-64 object-contain"
-              />
+              <div className="relative w-full h-64 md:h-96">
+                <picture>
+                  <source
+                    srcSet="/lovable-uploads/webp/results-sample.webp"
+                    type="image/webp"
+                  />
+                  <img
+                    src="/lovable-uploads/results-sample.png"
+                    alt="Sample results"
+                    className="w-full h-full object-cover rounded-lg"
+                  />
+                </picture>
+              </div>
             </div>
           </div>
         </div>

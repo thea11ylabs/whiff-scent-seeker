@@ -40,14 +40,17 @@ const HeroSection = () => {
               </div>
             </div>
           </div>
-          <div className="md:w-1/2 flex justify-center">
-            <div className="relative w-72 h-72 md:w-96 md:h-96">
+          <div className="md:w-1/2">
+            <picture>
+              <source
+                srcSet="/lovable-uploads/webp/hero-illustration.webp"
+                type="image/webp"
+              />
               <img
                 src="/lovable-uploads/hero-illustration.png"
-                alt="Whiff Color"
-                className="object-contain"
+                alt="Hero illustration"
               />
-            </div>
+            </picture>
           </div>
         </div>
       </div>
