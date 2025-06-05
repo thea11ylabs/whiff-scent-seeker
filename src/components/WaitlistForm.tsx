@@ -104,7 +104,7 @@ const WaitlistForm = () => {
             <Button
               type="submit"
               className="w-full bg-black text-white hover:bg-whiff-dark-gray"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !form.formState.isValid}
             >
               {isSubmitting ? (
                 <>
