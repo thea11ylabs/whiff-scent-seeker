@@ -1,4 +1,4 @@
-import { Mail } from "lucide-react";
+import { Mail, Instagram } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const Footer = () => {
@@ -39,6 +39,11 @@ const Footer = () => {
                   About Us
                 </Link>
               </li>
+              <li>
+                <Link to="/team" className="text-gray-600 hover:text-black">
+                  Team
+                </Link>
+              </li>
             </ul>
           </div>
           <div>
@@ -51,6 +56,17 @@ const Footer = () => {
                 >
                   <Mail className="h-5 w-5 mr-2" />
                   info@trywhiff.ca
+                </a>
+              </li>
+              <li className="flex items-center gap-2 text-gray-600">
+                <a
+                  href="https://instagram.com/mywhiffapp"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center hover:text-black transition-colors underline"
+                >
+                  <Instagram className="h-5 w-5 mr-2" />
+                  @mywhiffapp
                 </a>
               </li>
             </ul>
