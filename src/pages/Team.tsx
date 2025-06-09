@@ -5,24 +5,17 @@ import { motion } from "framer-motion";
 const teamMembers = [
   {
     name: "CEO",
-    fullName: "[CEO Name]",
+    fullName: "Clement Ezewele",
     image: "/ceo-headshot.jpg", // Save the provided image as public/ceo-headshot.jpg
-    title: "Chief Executive Officer",
+    title: "Cofounder, CEO",
     bio: "Visionary founder and fragrance enthusiast, leading Whiff to revolutionize scent discovery.",
   },
   {
     name: "CTO",
     fullName: "Munachi Ernest-Eze",
-    image: "/cto-placeholder.jpg", // Placeholder, update when available
-    title: "Chief Technology Officer",
-    bio: "Tech innovator driving Whiff's smart recommendation engine and seamless user experience.",
-  },
-  {
-    name: "CMO",
-    fullName: "[CMO Name]",
-    image: "/cmo-placeholder.jpg", // Placeholder, update when available
-    title: "Chief Marketing Officer",
-    bio: "Brand storyteller and growth strategist, making fragrance discovery fun and accessible.",
+    image: "/lovable-uploads/cto.png", // Placeholder, update when available
+    title: "Cofounder, CTO",
+    bio: "Ex-FAANG driving Whiff's smart recommendation engine and seamless user experience.",
   },
 ];
 
@@ -50,7 +43,7 @@ const Team = () => {
             and deep fragrance expertise.
           </motion.p>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 max-w-5xl mx-auto mb-20">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-5xl mx-auto mb-20">
             {teamMembers.map((member, i) => (
               <motion.div
                 key={member.name}
