@@ -5,17 +5,17 @@ import { motion } from "framer-motion";
 const teamMembers = [
   {
     name: "CEO",
-    fullName: "Clement Ezewele",
-    image: "/ceo-headshot.jpg", // Save the provided image as public/ceo-headshot.jpg
+    fullName: "Ose Ezewele",
+    image: "/lovable-uploads/ceo-headshot.jpg", // Save the provided image as public/ceo-headshot.jpg
     title: "Cofounder, CEO",
-    bio: "Visionary founder and fragrance enthusiast, leading Whiff to revolutionize scent discovery.",
+    bio: "Ex-Intuit Strategic-Partnerships Manager and lifelong fragrance obsessive, now building Whiff to help you find your perfect scent.",
   },
   {
     name: "CTO",
     fullName: "Munachi Ernest-Eze",
     image: "/lovable-uploads/cto.png", // Placeholder, update when available
     title: "Cofounder, CTO",
-    bio: "Ex-FAANG driving Whiff's smart recommendation engine and seamless user experience.",
+    bio: "Ex-FAANG engineer driving Whiff's smart recommendation engine and seamless user experience.",
   },
 ];
 
