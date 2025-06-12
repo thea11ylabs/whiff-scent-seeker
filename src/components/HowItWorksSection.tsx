@@ -125,7 +125,7 @@ const HowItWorksSection = () => {
                   <img
                     src="/lovable-uploads/results-sample.png"
                     alt="Sample results"
-                    className="w-full h-full object-cover rounded-lg"
+                    className="w-full h-full object-contain rounded-lg"
                   />
                 </picture>
               </div>
