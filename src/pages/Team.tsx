@@ -15,7 +15,7 @@ const teamMembers = [
     fullName: "Munachi Ernest-Eze",
     image: "/lovable-uploads/cto.png", // Placeholder, update when available
     title: "Cofounder, CTO",
-    bio: "Ex-FAANG, Driving Whiff’s smart Recommendation Engine",
+    bio: "Ex-LinkedIn, AI Engineer",
   },
 ];
 
