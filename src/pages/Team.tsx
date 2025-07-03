@@ -6,7 +6,7 @@ const teamMembers = [
   {
     name: "CEO",
     fullName: "Ose Ezewele",
-    image: "/lovable-uploads/ceo-headshot.jpg", // Save the provided image as public/ceo-headshot.jpg
+    image: "/lovable-uploads/ceo-headshot.png", // Save the provided image as public/ceo-headshot.jpg
     title: "Cofounder, CEO",
     bio: "Ex-Intuit, Fragrance Enthusiast",
   },
