@@ -102,39 +102,57 @@ export function AccordSelector({
             w-full px-4 py-3 text-left bg-white border border-gray-200 rounded-xl 
             hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-whiff-lime focus:ring-opacity-50 
             transition-all duration-200
-            ${isOpen ? "border-whiff-lime ring-2 ring-whiff-lime ring-opacity-20" : ""}
+            ${
+              isOpen
+                ? "border-whiff-lime ring-2 ring-whiff-lime ring-opacity-20"
+                : ""
+            }
           `}
         >
           {selectedOptions.length === 0 ? (
             <span className="text-gray-500">{placeholder}</span>
           ) : (
             <span className="text-black font-medium">
-              {selectedOptions.length} accord{selectedOptions.length !== 1 ? 's' : ''} selected
+              {selectedOptions.length} accord
+              {selectedOptions.length !== 1 ? "s" : ""} selected
             </span>
           )}
-          <motion.div
-            className="absolute right-3 top-1/2 transform -translate-y-1/2"
-            animate={{ rotate: isOpen ? 180 : 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
-          </motion.div>
+          {!isOpen && (
+            <motion.div
+              className="absolute right-3 top-1/2 transform -translate-y-1/2"
+              initial={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+            >
+              <svg
+                className="w-4 h-4 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </motion.div>
+          )}
         </button>
 
         {/* Dropdown */}
         <AnimatePresence>
           {isOpen && (
             <motion.div
-              initial={{ opacity: 0, y: -10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.95 }}
+              initial={{ opacity: 0, height: 0, scale: 0.95 }}
+              animate={{ opacity: 1, height: "auto", scale: 1 }}
+              exit={{ opacity: 0, height: 0, scale: 0.95 }}
               transition={{ duration: 0.15 }}
-              className="absolute z-50 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg"
+              className="z-50 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden"
             >
               {/* Options List */}
-              <div className="max-h-64 overflow-y-auto">
+              <div className="max-h-36 overflow-y-auto">
                 {filteredOptions.length === 0 ? (
                   <div className="p-4 text-center text-gray-500 text-sm">
                     No accords found
@@ -143,8 +161,9 @@ export function AccordSelector({
                   <div className="py-2">
                     {filteredOptions.map((option) => {
                       const isSelected = selectedOptions.includes(option);
-                      const isDisabled = !isSelected && selectedOptions.length >= maxSelections;
-                      
+                      const isDisabled =
+                        !isSelected && selectedOptions.length >= maxSelections;
+
                       return (
                         <button
                           key={option}
@@ -155,23 +174,36 @@ export function AccordSelector({
                             w-full px-4 py-2.5 text-left hover:bg-gray-50 flex items-center justify-between
                             transition-colors duration-150
                             ${isSelected ? "bg-whiff-lime bg-opacity-10" : ""}
-                            ${isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+                            ${
+                              isDisabled
+                                ? "opacity-50 cursor-not-allowed"
+                                : "cursor-pointer"
+                            }
                           `}
                         >
                           <div className="flex items-center gap-3">
-                            <div className={`
+                            <div
+                              className={`
                               w-4 h-4 rounded border-2 flex items-center justify-center transition-colors
-                              ${isSelected 
-                                ? "bg-whiff-lime border-whiff-lime" 
-                                : "border-gray-300 hover:border-gray-400"
+                              ${
+                                isSelected
+                                  ? "bg-whiff-lime border-whiff-lime"
+                                  : "border-gray-300 hover:border-gray-400"
                               }
-                            `}>
+                            `}
+                            >
                               {isSelected && (
                                 <Check className="w-3 h-3 text-black" />
                               )}
                             </div>
                             <div>
-                              <div className={`text-sm ${isSelected ? "font-medium text-black" : "text-gray-700"}`}>
+                              <div
+                                className={`text-sm ${
+                                  isSelected
+                                    ? "font-medium text-black"
+                                    : "text-gray-700"
+                                }`}
+                              >
                                 {option}
                               </div>
                             </div>

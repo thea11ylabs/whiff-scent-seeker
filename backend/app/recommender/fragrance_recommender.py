@@ -318,6 +318,7 @@ def recommend_similar_fragrances(
     top_n=5,
     method="combined",
     fuzzy_threshold: int = 85,
+    owned_perfumes: list[str] | None = None,
 ):
     """Recommend similar fragrances to the target fragrance.
     
@@ -381,14 +382,27 @@ def recommend_similar_fragrances(
     # Calculate similarities
     similarities = cosine_similarity(target_vector, vectors)[0]
 
-    # Get top similar fragrances (excluding self)
-    similar_indices = similarities.argsort()[::-1][1 : top_n + 1]
-
+    # Get top similar fragrances (excluding self and already-owned perfumes)
+    similar_indices = similarities.argsort()[::-1]
+    
     recommendations = []
     for idx in similar_indices:
+        if len(recommendations) >= top_n:
+            break
+            
+        fragrance_name = df.iloc[idx]["name"]
+        
+        # Exclude self
+        if idx == target_idx:
+            continue
+            
+        # Exclude already-owned perfumes
+        if owned_perfumes and fragrance_name in owned_perfumes:
+            continue
+            
         recommendations.append(
             {
-                "name": df.iloc[idx]["name"],
+                "name": fragrance_name,
                 "brand": df.iloc[idx]["by"],
                 "similarity": round(similarities[idx], 3),
                 "main_accords": df.iloc[idx]["main_accords"],
@@ -403,17 +417,17 @@ def recommend_similar_fragrances(
 # --------------------------- Weighted Scoring Utilities ---------------------------
 
 
-def _parse_ratings_count(total_rating_value: str) -> float:
-    """Extract ratings count from strings like '7.6 (449 Ratings)'. Returns NaN if missing."""
+def _parse_ratings_score(total_rating_value: str) -> float:
+    """Extract rating score from strings like '7.6 (449 Ratings)'."""
     if not isinstance(total_rating_value, str):
-        return float("nan")
-    match = re.search(r"\((\d+)\s+Ratings\)", total_rating_value)
+        return 0.0
+    match = re.search(r"([\d\.]+)", total_rating_value)
     if match:
         try:
             return float(match.group(1))
-        except Exception:
-            return float("nan")
-    return float("nan")
+        except (ValueError, TypeError):
+            return 0.0
+    return 0.0
 
 
 def _parse_concentration(row: dict) -> str | None:
@@ -648,14 +662,36 @@ def recommend_with_weighted_signals(
         pseudo_fragrance, mapping, all_accords, fuzzy_threshold=fuzzy_threshold
     ).reshape(1, -1)
 
-    # Precompute usage counts for commonality
+    # Precompute usage counts for commonality - need to define this function
+    def _parse_ratings_count(total_rating_value: str) -> float:
+        """Extract ratings count from strings like '7.6 (449 Ratings)'. Returns NaN if missing."""
+        if not isinstance(total_rating_value, str):
+            return float("nan")
+        match = re.search(r"\\((\\d+)\\s+Ratings\\)", total_rating_value)
+        if match:
+            try:
+                return float(match.group(1))
+            except Exception:
+                return float("nan")
+        return float("nan")
+    
     counts = df["total_rating"].apply(_parse_ratings_count)
-    c_min = float(np.nanmin(counts.values)) if len(counts) else 0.0
-    c_max = float(np.nanmax(counts.values)) if len(counts) else 1.0
+    
+    # Handle the case where all values are NaN
+    valid_counts = counts.dropna()
+    if len(valid_counts) > 0:
+        c_min = float(valid_counts.min())
+        c_max = float(valid_counts.max())
+    else:
+        # Fallback when no valid ratings are found
+        c_min = 0.0
+        c_max = 1000.0  # Default reasonable range
+    
+    # Ensure valid range
     if not np.isfinite(c_min):
         c_min = 0.0
     if not np.isfinite(c_max) or c_max <= c_min:
-        c_max = c_min + 1.0
+        c_max = c_min + 1000.0
     m_target = _map_commonality_peak(commonality_preference_1_to_5, c_min, c_max)
     sigma = (c_max - c_min) / 6.0
     sigma = max(sigma, 1.0)
@@ -753,8 +789,8 @@ def recommend_with_weighted_signals(
         return s, per_accord
 
     for _, row in df.iterrows():
-        # Skip incomplete entries
-        if pd.isna(row.get("main_accords")):
+        # Skip incomplete entries - filter out null values in key fields
+        if pd.isna(row.get("main_accords")) or pd.isna(row.get("name")) or pd.isna(row.get("by")):
             continue
             
         # Skip perfumes that should be excluded
@@ -787,6 +823,9 @@ def recommend_with_weighted_signals(
             + weights["notes"] * s_notes
             + weights["comm"] * w_comm
         )
+        
+        # Add the actual rating score to the results
+        rating_score = _parse_ratings_score(row.get("total_rating"))
 
         # Handle NaN values for notes fields
         top_notes = row.get("top_notes")
@@ -820,6 +859,7 @@ def recommend_with_weighted_signals(
                 "score_total": round(s_total, 6),
                 "score_accord": round(s_accord, 6),
                 "score_notes": round(s_notes, 6),
+                "rating_score": rating_score,  # Add the parsed rating score
                 "w_comm": round(w_comm, 6),
                 "per_accord_scores": per_accord_scores,
                 "longevity": _get_longevity_score(row),

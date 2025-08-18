@@ -107,15 +107,10 @@ export const QuizResults = ({
   }, [results]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 20 }}
-      className="space-y-6"
-    >
-      {/* Price Filter Section */}
+    <div className="space-y-6">
+      {/* Sticky Price Filter Section */}
       {gender && onResultsUpdate && (
-        <Card className="bg-gray-50 border-gray-200">
+        <div className="sticky top-44 z-30 bg-white/95 backdrop-blur-sm border border-gray-200 rounded-xl shadow-sm mb-6">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-3">
               <Filter className="h-4 w-4 text-gray-600" />
@@ -149,94 +144,96 @@ export const QuizResults = ({
               <p className="text-sm text-gray-500 mt-2">Filtering results...</p>
             )}
           </CardContent>
-        </Card>
+        </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredResults.map((result, idx) => (
-          <motion.div
-            key={idx}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: idx * 0.1 }}
-          >
-            <Card className="bg-white border-gray-200 shadow-sm hover:shadow-md transition-shadow rounded-xl">
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <CardTitle className="text-lg font-semibold text-black line-clamp-2">
-                      {result.link ? (
-                        <a
-                          href={result.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="hover:text-whiff-lime transition-colors"
-                        >
-                          {result.name}
-                        </a>
-                      ) : (
-                        result.name
-                      )}
-                    </CardTitle>
-                    <CardDescription className="text-gray-600 font-medium">
-                      {result.brand}
-                    </CardDescription>
+      {/* Scrollable Results Section with proper spacing */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 20 }}
+        className="space-y-6 pt-4"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredResults.map((result, idx) => (
+            <motion.div
+              key={idx}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: idx * 0.1 }}
+            >
+              <Card className="bg-white border-gray-200 shadow-sm hover:shadow-md transition-shadow rounded-xl">
+                <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <CardTitle className="text-lg font-semibold text-black line-clamp-2">
+                        {result.link ? (
+                          <a
+                            href={result.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-whiff-lime transition-colors"
+                          >
+                            {result.name}
+                          </a>
+                        ) : (
+                          result.name
+                        )}
+                      </CardTitle>
+                      <CardDescription className="text-gray-600 font-medium">
+                        {result.brand}
+                      </CardDescription>
+                    </div>
                   </div>
-                  <div className="flex items-center space-x-1">
-                    <Star className="h-4 w-4 text-yellow-500 fill-current" />
-                    <span className="text-sm font-semibold text-gray-700">
-                      {result.score_total.toFixed(2)}
-                    </span>
-                  </div>
-                </div>
-              </CardHeader>
+                </CardHeader>
 
-              <CardContent className="space-y-3">
-                {result.main_accords && (
-                  <div>
-                    <Label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-                      Main Accords
-                    </Label>
-                    <p className="text-sm text-gray-700">
-                      {result.main_accords}
-                    </p>
-                  </div>
-                )}
+                <CardContent className="space-y-3">
+                  {result.main_accords && (
+                    <div>
+                      <Label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                        Main Accords
+                      </Label>
+                      <p className="text-sm text-gray-700">
+                        {result.main_accords}
+                      </p>
+                    </div>
+                  )}
 
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="bg-gray-50 rounded p-2">
-                    <Label className="text-gray-500">Accord Score</Label>
-                    <p className="font-semibold text-gray-700">
-                      {result.score_accord.toFixed(2)}
-                    </p>
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="bg-gray-50 rounded p-2">
+                      <Label className="text-gray-500">Accord Score</Label>
+                      <p className="font-semibold text-gray-700">
+                        {result.score_accord.toFixed(2)}
+                      </p>
+                    </div>
+                    <div className="bg-gray-50 rounded p-2">
+                      <Label className="text-gray-500">Notes Score</Label>
+                      <p className="font-semibold text-gray-700">
+                        {result.score_notes.toFixed(2)}
+                      </p>
+                    </div>
                   </div>
-                  <div className="bg-gray-50 rounded p-2">
-                    <Label className="text-gray-500">Notes Score</Label>
-                    <p className="font-semibold text-gray-700">
-                      {result.score_notes.toFixed(2)}
-                    </p>
-                  </div>
-                </div>
 
-                <div className="flex items-center justify-between pt-2">
-                  <Badge variant="outline" className="text-xs">
-                    <TrendingUp className="h-3 w-3 mr-1" />
-                    {getCommonalityLabel(Math.round(result.w_comm))}
-                  </Badge>
-                  <Badge variant="outline" className="text-xs">
-                    <Clock className="h-3 w-3 mr-1" />
-                    {result.longevity === 1
-                      ? "EDT"
-                      : result.longevity === 3
-                      ? "Parfum"
-                      : "EDP"}
-                  </Badge>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        ))}
-      </div>
-    </motion.div>
+                  <div className="flex items-center justify-between pt-2">
+                    <Badge variant="outline" className="text-xs">
+                      <TrendingUp className="h-3 w-3 mr-1" />
+                      {getCommonalityLabel(Math.round(result.w_comm))}
+                    </Badge>
+                    <Badge variant="outline" className="text-xs">
+                      <Clock className="h-3 w-3 mr-1" />
+                      {result.longevity === 1
+                        ? "EDT"
+                        : result.longevity === 3
+                        ? "Parfum"
+                        : "EDP"}
+                    </Badge>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+      </motion.div>
+    </div>
   );
 };

@@ -33,6 +33,7 @@ export interface RecommendItem {
   score_total: number
   score_accord: number
   score_notes: number
+  rating_score?: number // The actual numeric rating (e.g., 6.8)
   w_comm: number
   w_long?: number
   link?: string

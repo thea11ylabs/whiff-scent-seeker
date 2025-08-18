@@ -10,11 +10,22 @@ from pydantic import BaseModel, Field
 import pandas as pd
 
 # Import project utilities
-from app.recommender.fragrance_recommender import (
-    load_relational_mapping,
-    extract_all_notes,
-    recommend_with_weighted_signals,
-)
+try:
+    from app.recommender.fragrance_recommender import (
+        load_relational_mapping,
+        extract_all_notes,
+        recommend_with_weighted_signals,
+    )
+except ImportError:
+    # Fallback for serverless deployment
+    import sys
+    import os
+    sys.path.insert(0, os.path.dirname(__file__))
+    from recommender.fragrance_recommender import (
+        load_relational_mapping,
+        extract_all_notes,
+        recommend_with_weighted_signals,
+    )
 
 
 class OptionsResponse(BaseModel):
@@ -53,6 +64,7 @@ class RecommendItem(BaseModel):
     score_total: float
     score_accord: float
     score_notes: float
+    rating_score: float = 0.0  # The actual numeric rating (e.g., 6.8)
     w_comm: float
     w_long: Optional[float] = None
     longevity: Optional[int] = None  # 1=EDT, 2=EDP, 3=Parfum/Extrait
@@ -126,6 +138,12 @@ def _startup() -> None:
         else:
             _df_women = pd.read_csv(WOMEN_CSV)
             _df_men = pd.read_csv(MEN_CSV)
+            
+            # Filter out rows with null main_accords and other key fields
+            _df_women = _df_women.dropna(subset=['main_accords', 'name', 'by'])
+            _df_men = _df_men.dropna(subset=['main_accords', 'name', 'by'])
+            
+            print(f"Loaded and filtered {len(_df_women)} women's fragrances and {len(_df_men)} men's fragrances")
     except Exception as exc:
         # Keep running; endpoints will surface errors
         print(f"Failed loading CSVs: {exc}")
@@ -145,6 +163,22 @@ def health():
         "mapping_loaded": bool(_mapping),
     }
 
+@app.get("/test")
+def test():
+    return {"message": "API is working!"}
+    
+@app.options("/test")
+def test_options():
+    return {"message": "OPTIONS request successful!"}
+
+@app.options("/options")
+def options_preflight():
+    return {
+        "message": "OPTIONS preflight successful!",
+        "allowed_methods": ["GET", "OPTIONS"],
+        "allowed_headers": ["Content-Type", "Authorization"]
+    }
+
 
 def _get_df(gender: Literal["women", "men"]) -> pd.DataFrame:
     if gender == "women":
@@ -153,7 +187,9 @@ def _get_df(gender: Literal["women", "men"]) -> pd.DataFrame:
                 raise HTTPException(
                     status_code=500, detail=f"Missing dataset: {WOMEN_CSV}"
                 )
-            return pd.read_csv(WOMEN_CSV)
+            df = pd.read_csv(WOMEN_CSV)
+            # Filter out rows with null main_accords and other key fields
+            return df.dropna(subset=['main_accords', 'name', 'by'])
         return _df_women
     else:
         if _df_men is None:
@@ -161,7 +197,9 @@ def _get_df(gender: Literal["women", "men"]) -> pd.DataFrame:
                 raise HTTPException(
                     status_code=500, detail=f"Missing dataset: {MEN_CSV}"
                 )
-            return pd.read_csv(MEN_CSV)
+            df = pd.read_csv(MEN_CSV)
+            # Filter out rows with null main_accords and other key fields
+            return df.dropna(subset=['main_accords', 'name', 'by'])
         return _df_men
 
 
@@ -225,6 +263,8 @@ def recommend(req: RecommendRequest):
             mapping=_mapping,
             top_n=max(req.top_n * 2, 10),  # Get more results for filtering
             commonality_preference_1_to_5=req.commonality,
+            owned_perfumes=req.owned_perfumes,
+            exclude_perfumes=req.exclude_perfumes,
         )
         
         # Apply longevity filtering if specified
@@ -302,29 +342,21 @@ def recommend(req: RecommendRequest):
 
     # Longevity re-rank removed; already sorted by score_total
 
-    # Trim to requested top_n
-    trimmed = results[: req.top_n]
+    # Remove duplicates based on name + brand combination
+    seen_perfumes = set()
+    unique_results = []
+    for r in results:
+        perfume_key = f"{r.get('name', '').lower().strip()}_{r.get('brand', '').lower().strip()}"
+        if perfume_key not in seen_perfumes:
+            seen_perfumes.add(perfume_key)
+            unique_results.append(r)
+    
+    # Trim to requested top_n after removing duplicates
+    trimmed = unique_results[: req.top_n]
 
-    # Add concentration suffix based on longevity and generate links
+    # Generate perfume links (without adding concentration suffixes)
     for r in trimmed:
-        longevity_val = r.get("longevity", 2)
-        if req.longevity != "any":
-            # Use the requested concentration type
-            concentration = req.longevity.upper() if req.longevity == "edt" else ("EDP" if req.longevity == "edp" else "Extrait de Parfum")
-        else:
-            # Use default or detected concentration
-            if longevity_val == 1:
-                concentration = "EDT"
-            elif longevity_val == 3:
-                concentration = "Extrait de Parfum"
-            else:
-                concentration = "EDP"
-        
-        # Only append concentration if not already in name
         name = r["name"]
-        if not any(conc in name.upper() for conc in ["EDT", "EDP", "PARFUM", "EXTRAIT"]):
-            r["name"] = f"{name} {concentration}"
-        
         # Generate perfume links based on brand and name
         brand_slug = r["brand"].lower().replace(" ", "-")
         name_slug = name.lower().replace(" ", "-")

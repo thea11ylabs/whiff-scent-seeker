@@ -32,7 +32,7 @@ const HowItWorks = () => {
       <div className="pt-20">
         {/* Hero Section */}
         <section className="py-20 bg-gradient-to-br from-whiff-lime/5 to-whiff-lime/20 relative overflow-hidden">
-          <div className="absolute inset-0 bg-[url('/placeholder.svg')] opacity-5 bg-repeat"></div>
+          <div className="absolute inset-0 opacity-5 bg-repeat"></div>
           <div className="container mx-auto px-4 relative z-10">
             <div className="max-w-4xl mx-auto">
               <div className="flex md:flex-row items-center gap-8 flex-col-reverse">

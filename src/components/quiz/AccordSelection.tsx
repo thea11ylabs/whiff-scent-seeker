@@ -3,6 +3,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AccordSelector } from "@/components/ui/accord-selector";
+import { EnhancedPerfumeSearch } from "./EnhancedPerfumeSearch";
 
 interface AccordSelectionProps {
   accords: string[];
@@ -17,9 +18,88 @@ interface AccordSelectionProps {
   filteredOwnedPerfumeOptions: string[];
   onAddOwnedPerfume: (perfume: string) => void;
   onRemoveOwnedPerfume: (perfume: string) => void;
+  perfumeNames: string[]; // Add this prop for brand-first search
 }
 
-// Curated accord definitions with emojis and descriptions
+// Comprehensive fragrance accord definitions with emojis and descriptions
+const accordEmojis: { [key: string]: { emoji: string; description: string } } = {
+  // Main fragrance families
+  "citrus": { emoji: "🍋", description: "Fresh lemon, bergamot" },
+  "floral": { emoji: "🌸", description: "Rose, jasmine bouquet" },
+  "woody": { emoji: "🌲", description: "Sandalwood, cedar" },
+  "oriental": { emoji: "🏺", description: "Spices, incense, amber" },
+  "fresh": { emoji: "💨", description: "Clean, airy, crisp" },
+  "gourmand": { emoji: "🧁", description: "Vanilla, caramel, edible" },
+  
+  // Aquatic & Marine
+  "aquatic": { emoji: "🌊", description: "Ocean breeze, water" },
+  "marine": { emoji: "⛵", description: "Sea salt, nautical" },
+  
+  // Green & Natural
+  "green": { emoji: "🌿", description: "Leaves, grass, herbs" },
+  "herbal": { emoji: "🌱", description: "Mint, basil, sage" },
+  "earthy": { emoji: "🌍", description: "Soil, mushroom, roots" },
+  
+  // Sweet & Fruity
+  "sweet": { emoji: "🍯", description: "Honey, sugar, candy" },
+  "fruity": { emoji: "🍑", description: "Berries, peach, apple" },
+  
+  // Spicy & Warm
+  "spicy": { emoji: "🌶️", description: "Pepper, cinnamon" },
+  "warm": { emoji: "🔥", description: "Cozy, embracing" },
+  
+  // Animal & Sensual
+  "animal": { emoji: "🦌", description: "Musk, ambergris, civet" },
+  "animalic": { emoji: "🦌", description: "Musk, ambergris, civet" },
+  "musky": { emoji: "🤍", description: "Clean musk, skin" },
+  "sensual": { emoji: "💋", description: "Intimate, alluring" },
+  
+  // Leather & Smoky
+  "leather": { emoji: "🧥", description: "Leather jacket, saddle" },
+  "leathery": { emoji: "🧥", description: "Leather jacket, saddle" },
+  "smoky": { emoji: "🔥", description: "Incense, tobacco smoke" },
+  "tobacco": { emoji: "🍂", description: "Pipe tobacco, leaves" },
+  
+  // Powdery & Soft
+  "powdery": { emoji: "👶", description: "Baby powder, iris" },
+  "soft": { emoji: "🌤️", description: "Gentle, delicate" },
+  "aldehydic": { emoji: "✨", description: "Sparkling, soapy" },
+  
+  // Rich & Luxurious
+  "amber": { emoji: "🟡", description: "Golden resin, warm" },
+  "balsamic": { emoji: "🍯", description: "Resinous, sweet" },
+  "vanilla": { emoji: "🍦", description: "Creamy vanilla bean" },
+  "rich": { emoji: "💰", description: "Opulent, luxurious" },
+  
+  // Synthetic & Modern
+  "synthetic": { emoji: "🔬", description: "Modern, clean molecules" },
+  "ozonic": { emoji: "🌬️", description: "Ozone, fresh air" },
+  
+  // Specific notes that might appear as accords
+  "lavender": { emoji: "💜", description: "Purple lavender fields" },
+  "rose": { emoji: "🌹", description: "Classic red rose" },
+  "jasmine": { emoji: "🤍", description: "White jasmine bloom" },
+  "bergamot": { emoji: "🍊", description: "Earl grey citrus" },
+  "sandalwood": { emoji: "🪵", description: "Creamy wood" },
+  "patchouli": { emoji: "🍂", description: "Earthy, hippie" },
+  "vetiver": { emoji: "🌾", description: "Grass roots" },
+  "oud": { emoji: "🏺", description: "Arabian wood" },
+  "cedar": { emoji: "🌲", description: "Pencil shavings" },
+  "musk": { emoji: "🤍", description: "Clean skin scent" },
+  
+  // Seasonal & Mood
+  "summer": { emoji: "☀️", description: "Bright, sunny" },
+  "winter": { emoji: "❄️", description: "Cozy, warming" },
+  "evening": { emoji: "🌙", description: "Sophisticated, dark" },
+  "daytime": { emoji: "🌞", description: "Light, fresh" },
+  
+  // Intensity
+  "light": { emoji: "🪶", description: "Delicate, subtle" },
+  "intense": { emoji: "⚡", description: "Strong, powerful" },
+  "bold": { emoji: "💪", description: "Confident, statement" },
+};
+
+// Curated accord selection for the simple UI (when users check "don't know accords")
 const curatedAccords = [
   {
     name: "Citrus",
@@ -68,13 +148,34 @@ const curatedAccords = [
   },
 ];
 
-// Helper function to get accord info
+// Helper function to get accord info - uses comprehensive mapping
 const getAccordInfo = (accordName: string) => {
-  return (
-    curatedAccords.find(
-      (accord) => accord.name.toLowerCase() === accordName.toLowerCase()
-    ) || { name: accordName, emoji: "🌺", description: "" }
+  const lowerName = accordName.toLowerCase().trim();
+  
+  // First try the comprehensive mapping
+  if (accordEmojis[lowerName]) {
+    return {
+      name: accordName,
+      emoji: accordEmojis[lowerName].emoji,
+      description: accordEmojis[lowerName].description
+    };
+  }
+  
+  // Then try the curated accords for exact matches
+  const curatedMatch = curatedAccords.find(
+    (accord) => accord.name.toLowerCase() === lowerName
   );
+  
+  if (curatedMatch) {
+    return curatedMatch;
+  }
+  
+  // Fallback for unknown accords
+  return { 
+    name: accordName, 
+    emoji: "🌺", 
+    description: "Fragrance accord" 
+  };
 };
 
 export const AccordSelection = ({
@@ -89,6 +190,7 @@ export const AccordSelection = ({
   filteredOwnedPerfumeOptions,
   onAddOwnedPerfume,
   onRemoveOwnedPerfume,
+  perfumeNames,
 }: AccordSelectionProps) => {
   return (
     <div className="space-y-4">
@@ -258,103 +360,18 @@ export const AccordSelection = ({
         </div>
       )}
 
-      {/* Alternative perfume selection when "don't know" is checked */}
+      {/* Enhanced brand-first perfume selection when "don't know" is checked */}
       {dontKnowAccords && (
         <div className="space-y-6">
-          <div className="py-6 bg-gradient-to-br from-gray-50 via-white to-gray-50/50 rounded-xl shadow-sm">
-            <h3 className="font-medium text-gray-900 text-lg mb-3">
-              What are some favorite perfumes you've used in the past?
-            </h3>
-            <p className="text-sm text-gray-500 mb-5 max-w-md">
-              We'll analyze these to understand your preferences and recommend
-              similar fragrances
-            </p>
-
-            {/* Selected perfumes display */}
-            {ownedPerfumes.length > 0 && (
-              <div className="mb-6 space-y-3">
-                <Label className="text-xs uppercase tracking-wider text-gray-500">
-                  Selected ({ownedPerfumes.length}/3)
-                </Label>
-                <div className="flex flex-wrap gap-2">
-                  {ownedPerfumes.map((perfume) => (
-                    <div
-                      key={perfume}
-                      className="group flex items-center gap-2 bg-gradient-to-r from-white via-white to-gray-50 rounded-full pl-3 pr-2 py-1.5 border border-gray-200 shadow-sm hover:shadow-md transition-all"
-                    >
-                      <span className="text-sm text-gray-700 font-medium">
-                        {perfume}
-                      </span>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => onRemoveOwnedPerfume(perfume)}
-                        className="w-5 h-5 rounded-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200 text-gray-500 hover:from-red-100 hover:to-red-200 hover:text-red-600 transition-all p-0"
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Perfume search input */}
-            {ownedPerfumes.length < 3 && (
-              <div className="relative">
-                <input
-                  type="text"
-                  list="owned-perfume-list"
-                  placeholder="Search for perfumes you've tried before..."
-                  className="w-full px-4 py-3 bg-gradient-to-r from-white to-gray-50/30 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-whiff-lime focus:ring-opacity-50 shadow-sm text-gray-800 focus:bg-white transition-all"
-                  value={currentPerfumeInput}
-                  onChange={(e) => onCurrentPerfumeInputChange(e.target.value)}
-                />
-                {currentPerfumeInput && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-0"
-                    onClick={() => onCurrentPerfumeInputChange("")}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                )}
-
-                <datalist id="owned-perfume-list">
-                  {filteredOwnedPerfumeOptions.map((name) => (
-                    <option key={name} value={name} />
-                  ))}
-                </datalist>
-
-                {/* Custom dropdown */}
-                {currentPerfumeInput.length >= 2 &&
-                  filteredOwnedPerfumeOptions.length > 0 && (
-                    <div className="absolute z-10 mt-1 w-full bg-gradient-to-b from-white to-gray-50/30 border border-gray-100 rounded-lg shadow-xl backdrop-blur-sm max-h-60 overflow-y-auto divide-y divide-gray-100">
-                      {filteredOwnedPerfumeOptions.map((name) => (
-                        <div
-                          key={name}
-                          className="px-4 py-3 cursor-pointer hover:bg-gradient-to-r hover:from-whiff-lime/10 hover:to-whiff-lime/5 text-gray-700 text-sm transition-all"
-                          onClick={() => onAddOwnedPerfume(name)}
-                        >
-                          {name}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                {/* Empty state when no results found */}
-                {currentPerfumeInput.length >= 2 &&
-                  filteredOwnedPerfumeOptions.length === 0 && (
-                    <div className="absolute z-10 mt-1 w-full bg-gradient-to-b from-white to-gray-50/30 border border-gray-100 rounded-lg shadow-xl backdrop-blur-sm p-4 text-center">
-                      <p className="text-gray-500 text-sm">
-                        No matching perfumes found
-                      </p>
-                    </div>
-                  )}
-              </div>
-            )}
-          </div>
+          <EnhancedPerfumeSearch
+            perfumeNames={perfumeNames}
+            ownedPerfumes={ownedPerfumes}
+            currentPerfumeInput={currentPerfumeInput}
+            onCurrentPerfumeInputChange={onCurrentPerfumeInputChange}
+            onAddOwnedPerfume={onAddOwnedPerfume}
+            onRemoveOwnedPerfume={onRemoveOwnedPerfume}
+            filteredOwnedPerfumeOptions={filteredOwnedPerfumeOptions}
+          />
         </div>
       )}
 

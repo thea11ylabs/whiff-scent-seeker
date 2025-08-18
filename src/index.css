@@ -111,8 +111,8 @@
 .quiz-option.selected {
   @apply border-whiff-lime bg-whiff-lime bg-opacity-10;
 }
+/* 
 
-/* Custom slider styling for minimalistic design */
 input[type="range"].slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -142,4 +142,9 @@ input[type="range"].slider-thumb::-moz-range-thumb {
   cursor: pointer;
   border: 2px solid #fff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Radio button accent color */
+input[type="radio"] {
+  accent-color: black;
 }

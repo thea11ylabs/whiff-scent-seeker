@@ -2,6 +2,7 @@ import { HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
 import type { Gender } from "@/lib/api";
 
 type ProblemType = "indecisive" | "skin-chemistry" | "sensitive";
@@ -23,6 +24,11 @@ export const ProblemLongevityGenderSelector = ({
   gender,
   onGenderChange,
 }: ProblemLongevityGenderSelectorProps) => {
+  const handleSliderChange = (values: number[]) => {
+    const sliderValue = values[0];
+    onLongevityChange(sliderValue);
+  };
+
   const problemOptions = [
     {
       value: "indecisive" as const,
@@ -37,21 +43,6 @@ export const ProblemLongevityGenderSelector = ({
     {
       value: "sensitive" as const,
       label: "I am sensitive to ingredients/strong scents",
-    },
-  ];
-
-  const longevityOptions = [
-    {
-      value: 1,
-      label: "I don't want the perfume to stay for too long",
-    },
-    {
-      value: 2,
-      label: "I want moderate longevity",
-    },
-    {
-      value: 3,
-      label: "I want long-lasting fragrance",
     },
   ];
 
@@ -97,7 +88,7 @@ export const ProblemLongevityGenderSelector = ({
                     name="problem"
                     checked={problem === option.value}
                     onChange={() => onProblemChange(option.value)}
-                    className="h-4 w-4 text-whiff-lime focus:ring-whiff-lime focus:ring-opacity-20 mr-3"
+                    className="h-4 w-4 mr-3"
                   />
                   <span className="text-sm font-medium">{option.label}</span>
                 </div>
@@ -114,23 +105,51 @@ export const ProblemLongevityGenderSelector = ({
       </div>
 
       {/* Longevity Preference */}
-      <div className="space-y-6">
+      <div className="space-y-4 min-w-[300px]">
         <Label className="text-lg font-medium text-gray-900">
           How would you rank your preferred longevity?
         </Label>
-
-        <div className="px-4">
-          {/* Slider */}
-          <div className="relative">
-            <Input
-              type="range"
-              min="1"
-              max="3"
-              value={longevity}
-              onChange={(e) => onLongevityChange(parseInt(e.target.value))}
-              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-thumb"
-            />
-          </div>
+        <div>
+          <Slider
+            value={[longevity]}
+            onValueChange={handleSliderChange}
+            min={1}
+            max={3}
+            step={1}
+            aria-label="Longevity preference slider"
+          />
+          <span
+            className="mt-4 flex w-full items-center justify-between gap-1 text-xs font-medium text-muted-foreground"
+            aria-hidden="true"
+          >
+            <span
+              className={
+                longevity === 1
+                  ? "text-whiff-magenta font-semibold"
+                  : ""
+              }
+            >
+              Not that long
+            </span>
+            <span
+              className={
+                longevity === 2
+                  ? "text-whiff-magenta font-semibold"
+                  : ""
+              }
+            >
+              Moderate
+            </span>
+            <span
+              className={
+                longevity === 3
+                  ? "text-whiff-magenta font-semibold"
+                  : ""
+              }
+            >
+              Very long
+            </span>
+          </span>
         </div>
       </div>
 

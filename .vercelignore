@@ -1,0 +1,10 @@
+# Exclude development files but include necessary data
+node_modules
+.git
+.env.local
+*.log
+
+# But ensure we include CSV data files and backend code
+!*.csv
+!backend/
+!api/

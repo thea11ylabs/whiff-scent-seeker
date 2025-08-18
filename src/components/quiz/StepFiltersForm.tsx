@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import debounce from "lodash.debounce";
+import { useAtomValue } from "jotai";
 import {
   SlidersHorizontal,
   Sparkles,
@@ -27,6 +27,7 @@ import { CommonalitySlider } from "./CommonalitySlider";
 import { AccordSelection } from "./AccordSelection";
 import { NotesSelection } from "./NotesSelection";
 import { QuizResults } from "./QuizResults";
+import { scrollOptionsAtom } from "@/lib/atoms";
 
 type Step = "basic" | "accords" | "notes" | "results";
 type ProblemType = "indecisive" | "skin-chemistry" | "sensitive";
@@ -44,6 +45,7 @@ export default function StepFiltersForm() {
   const [dryDownNotes, setDryDownNotes] = useState<string[]>([]);
   const [commonality, setCommonality] = useState<number>(3);
   const [loading, setLoading] = useState(false);
+  const [fetchingRecommendations, setFetchingRecommendations] = useState(false);
   const [results, setResults] = useState<RecommendItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -52,6 +54,35 @@ export default function StepFiltersForm() {
   const [dontKnowAccords, setDontKnowAccords] = useState<boolean>(false);
   const [ownedPerfumes, setOwnedPerfumes] = useState<string[]>([]);
   const [currentPerfumeInput, setCurrentPerfumeInput] = useState<string>("");
+
+  // Scroll management - simple ref approach
+  const formCardRef = useRef<HTMLDivElement>(null);
+  const scrollOptions = useAtomValue(scrollOptionsAtom);
+  
+  // Scroll to form helper function
+  const scrollToForm = useCallback(() => {
+    if (formCardRef.current) {
+      const element = formCardRef.current;
+      const elementTop = element.getBoundingClientRect().top;
+      const offsetTop = window.pageYOffset + elementTop - scrollOptions.offset;
+      
+      window.scrollTo({
+        top: Math.max(0, offsetTop),
+        behavior: scrollOptions.behavior
+      });
+      
+      // Focus first interactive element after scroll
+      setTimeout(() => {
+        const firstInteractive = element.querySelector(
+          'input, button, [tabindex="0"], [data-focus-target]'
+        ) as HTMLElement;
+        
+        if (firstInteractive && typeof firstInteractive.focus === 'function') {
+          firstInteractive.focus({ preventScroll: true });
+        }
+      }, scrollOptions.focusDelay);
+    }
+  }, [scrollOptions]);
 
   // Filter notes based on search query
   const filteredNotes = useMemo(() => {
@@ -153,43 +184,69 @@ export default function StepFiltersForm() {
   const onSubmit = async () => {
     if (!canSubmit) return;
 
-    setLoading(true);
+    setFetchingRecommendations(true);
     setError(null);
 
     try {
+      // Ensure minimum loading time for smooth UX (at least 1.5 seconds)
+      const startTime = Date.now();
+      const minLoadingTime = 1500;
+
+      let apiPromise;
       // If using "I don't know accords" mode with owned perfumes
       if (dontKnowAccords && ownedPerfumes.length > 0) {
-        const res = await fetchRecommend({
+        apiPromise = fetchRecommend({
           gender,
           preferred_accords: [],
           preferred_notes: [],
           dry_down_notes: [],
           commonality,
-          longevity: longevity === 1 ? "edt" : longevity === 2 ? "edp" : "extrait",
+          longevity:
+            longevity === 1 ? "edt" : longevity === 2 ? "edp" : "extrait",
           top_n: 5,
           owned_perfumes: ownedPerfumes, // Send owned perfumes to backend
           exclude_perfumes: ownedPerfumes, // Exclude these from recommendations
         });
-        setResults(res.results);
       }
       // Standard criteria-based search
       else {
-        const res = await fetchRecommend({
+        apiPromise = fetchRecommend({
           gender,
           preferred_accords: selectedAccords,
           preferred_notes: selectedNotes,
           dry_down_notes: dryDownNotes,
           commonality,
-          longevity: longevity === 1 ? "edt" : longevity === 2 ? "edp" : "extrait",
+          longevity:
+            longevity === 1 ? "edt" : longevity === 2 ? "edp" : "extrait",
           top_n: 5,
         });
-        setResults(res.results);
       }
+
+      // Wait for both API and minimum loading time
+      const [res] = await Promise.all([
+        apiPromise,
+        new Promise(resolve => {
+          const elapsed = Date.now() - startTime;
+          const remaining = Math.max(0, minLoadingTime - elapsed);
+          setTimeout(resolve, remaining);
+        })
+      ]);
+
+      setResults(res.results);
       setCurrentStep("results");
+      
+      // Scroll to top after results are set and step changes
+      setTimeout(() => {
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
+      }, 100);
+      
     } catch {
       setError("Failed to get recommendations");
     } finally {
-      setLoading(false);
+      setFetchingRecommendations(false);
     }
   };
 
@@ -262,122 +319,199 @@ export default function StepFiltersForm() {
   if (results && currentStep === "results") {
     return (
       <div className="space-y-8">
-        {/* Results covering the form area */}
-        <Card className="bg-white border-0 shadow-sm rounded-2xl">
-          <CardHeader className="text-center pb-6">
-            <div className="flex items-center justify-center mb-4">
-              <div className="p-3 bg-whiff-lime rounded-xl shadow-sm">
-                <CheckCircle2 className="h-6 w-6 text-black" />
-              </div>
-            </div>
-            <CardTitle className="text-2xl font-medium text-gray-900">
-              Your Perfect Matches
-            </CardTitle>
-            <CardDescription className="text-gray-500 max-w-md mx-auto">
-              Based on your preferences, here are our top recommendations
-            </CardDescription>
-            <Button
-              variant="outline"
-              onClick={handleUpdatePreferences}
-              className="mt-4 border-whiff-magenta text-whiff-magenta hover:bg-whiff-magenta hover:text-white text-sm transition-all"
-            >
-              ← Update Preferences
-            </Button>
-          </CardHeader>
+        {/* Sticky Header with Update Preferences Button */}
+        <div className="sticky top-20 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-100 pb-4 mb-6">
+          <Card className="bg-white border-0 shadow-sm rounded-2xl">
+            <CardHeader className="text-center pb-4">
+              <CardTitle className="text-2xl font-medium text-gray-900">
+                Your Perfect Matches
+              </CardTitle>
+              <CardDescription className="text-gray-500 max-w-md mx-auto">
+                Based on your preferences, here are our top recommendations
+              </CardDescription>
+              <Button
+                variant="outline"
+                onClick={handleUpdatePreferences}
+                className="mt-4 border-whiff-magenta text-whiff-magenta hover:bg-whiff-magenta hover:text-white text-sm transition-all"
+              >
+                ← Update Preferences
+              </Button>
+            </CardHeader>
+          </Card>
+        </div>
 
-          <CardContent>
-            <QuizResults 
-              results={results} 
-              onStartOver={handleStartOver}
-              gender={gender}
-              selectedAccords={selectedAccords}
-              selectedNotes={selectedNotes}
-              dryDownNotes={dryDownNotes}
-              commonality={commonality}
-              longevity={longevity === 1 ? "edt" : longevity === 2 ? "edp" : "extrait"}
-              ownedPerfumes={ownedPerfumes}
-              onResultsUpdate={setResults}
-            />
-          </CardContent>
-        </Card>
+        {/* Scrollable Results Section with proper spacing */}
+        <div className="pt-4">
+          <Card className="bg-white border-0 shadow-sm rounded-2xl">
+            <CardContent className="p-6">
+              <QuizResults
+                results={results}
+                onStartOver={handleStartOver}
+                gender={gender}
+                selectedAccords={selectedAccords}
+                selectedNotes={selectedNotes}
+                dryDownNotes={dryDownNotes}
+                commonality={commonality}
+                longevity={
+                  longevity === 1 ? "edt" : longevity === 2 ? "edp" : "extrait"
+                }
+                ownedPerfumes={ownedPerfumes}
+                onResultsUpdate={setResults}
+              />
+            </CardContent>
+          </Card>
+        </div>
+        
+        {/* Bottom spacing for better scrolling experience */}
+        <div className="h-24"></div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 relative">
-      {/* Loading Overlay */}
+    <div className="space-y-2 relative overflow-hidden">
+      {/* Loading Overlay - Only for recommendation fetching */}
       <AnimatePresence>
-        {loading && (
+        {fetchingRecommendations && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center"
+            exit={{ opacity: 0, transition: { duration: 0.3 } }}
+            className="fixed inset-0 bg-black/40 backdrop-blur-md z-50 flex items-center justify-center"
           >
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              className="bg-white rounded-2xl p-8 shadow-2xl max-w-md mx-4 text-center"
+              initial={{ scale: 0.8, opacity: 0, y: 20 }}
+              animate={{ 
+                scale: 1, 
+                opacity: 1, 
+                y: 0,
+                transition: {
+                  type: "spring",
+                  stiffness: 400,
+                  damping: 25,
+                  duration: 0.6
+                }
+              }}
+              exit={{ 
+                scale: 0.9, 
+                opacity: 0, 
+                y: -10,
+                transition: { duration: 0.2 }
+              }}
+              className="bg-white rounded-3xl p-8 shadow-2xl max-w-md mx-4 text-center relative overflow-hidden"
             >
-              <div className="mb-6">
-                <div className="relative">
-                  <div className="absolute inset-0 bg-whiff-lime rounded-full animate-ping opacity-20"></div>
-                  <div className="relative bg-whiff-lime rounded-full p-4 inline-flex">
-                    <Search className="h-8 w-8 text-black animate-pulse" />
-                  </div>
-                </div>
-              </div>
+              {/* Animated background gradient */}
+              <motion.div
+                className="absolute inset-0 bg-gradient-to-br from-whiff-lime/5 to-whiff-magenta/5 rounded-3xl"
+                animate={{
+                  background: [
+                    "linear-gradient(45deg, rgba(186, 230, 55, 0.05) 0%, rgba(245, 101, 101, 0.05) 100%)",
+                    "linear-gradient(135deg, rgba(245, 101, 101, 0.05) 0%, rgba(186, 230, 55, 0.05) 100%)",
+                    "linear-gradient(225deg, rgba(186, 230, 55, 0.05) 0%, rgba(245, 101, 101, 0.05) 100%)",
+                    "linear-gradient(315deg, rgba(245, 101, 101, 0.05) 0%, rgba(186, 230, 55, 0.05) 100%)"
+                  ]
+                }}
+                transition={{
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+              />
               
-              <div className="space-y-4">
+              {/* Illustration with floating animation */}
+              <motion.div
+                className="relative z-10 mb-6"
+                animate={{ 
+                  y: [0, -5, 0],
+                  rotate: [0, 1, 0, -1, 0]
+                }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+              >
+                <div className="w-48 h-48 mx-auto">
+                  <img
+                    src="/lovable-uploads/recs-illustration.png"
+                    alt="Finding recommendations"
+                    className="w-full h-full object-contain drop-shadow-lg"
+                  />
+                </div>
+              </motion.div>
+
+              <div className="space-y-4 relative z-10">
                 <motion.h3 
-                  className="text-xl font-semibold text-gray-900"
-                  animate={{ opacity: [0.5, 1, 0.5] }}
-                  transition={{ duration: 2, repeat: Infinity }}
+                  className="text-2xl font-semibold text-gray-900"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
                 >
                   Finding Your Perfect Matches
                 </motion.h3>
-                
-                <div className="space-y-2">
-                  <motion.p 
-                    className="text-sm text-gray-600"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.5 }}
-                  >
-                    Analyzing thousands of fragrances...
-                  </motion.p>
-                  
-                  <motion.div 
-                    className="flex items-center justify-center space-x-1"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 1 }}
-                  >
-                    <Loader2 className="h-4 w-4 animate-spin text-whiff-lime" />
-                    <span className="text-xs text-gray-500">This may take a few seconds</span>
-                  </motion.div>
-                </div>
-                
-                {/* Progress dots */}
-                <div className="flex justify-center space-x-2 mt-6">
-                  {[0, 1, 2].map((i) => (
+
+                <motion.p 
+                  className="text-gray-600 text-sm leading-relaxed max-w-xs mx-auto"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                >
+                  Analyzing thousands of fragrances to discover your ideal scents...
+                </motion.p>
+
+                {/* Enhanced Progress bar */}
+                <motion.div 
+                  className="mt-8"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                >
+                  <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden shadow-inner">
                     <motion.div
-                      key={i}
-                      className="w-2 h-2 bg-whiff-lime rounded-full"
-                      animate={{
-                        scale: [1, 1.2, 1],
-                        opacity: [0.3, 1, 0.3],
+                      className="h-full bg-gradient-to-r from-whiff-lime via-whiff-lime/90 to-whiff-magenta/60 rounded-full shadow-sm"
+                      initial={{ width: "0%", x: "-100%" }}
+                      animate={{ 
+                        width: ["0%", "100%", "100%"],
+                        x: ["-100%", "0%", "0%"]
                       }}
                       transition={{
-                        duration: 1.5,
+                        duration: 1.2,
+                        times: [0, 0.7, 1],
                         repeat: Infinity,
-                        delay: i * 0.2,
+                        repeatDelay: 0.3,
+                        ease: "easeInOut",
                       }}
                     />
-                  ))}
-                </div>
+                  </div>
+                  
+                  {/* Animated dots */}
+                  <div className="flex justify-center items-center mt-4 space-x-1">
+                    {[0, 1, 2].map((i) => (
+                      <motion.div
+                        key={i}
+                        className="w-2 h-2 bg-whiff-lime rounded-full"
+                        animate={{
+                          scale: [1, 1.3, 1],
+                          opacity: [0.4, 1, 0.4]
+                        }}
+                        transition={{
+                          duration: 1,
+                          repeat: Infinity,
+                          delay: i * 0.2,
+                          ease: "easeInOut"
+                        }}
+                      />
+                    ))}
+                  </div>
+                  
+                  <motion.p 
+                    className="text-xs text-gray-500 mt-3"
+                    animate={{ opacity: [0.6, 1, 0.6] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  >
+                    Hang tight, this won't take long!
+                  </motion.p>
+                </motion.div>
               </div>
             </motion.div>
           </motion.div>
@@ -390,15 +524,18 @@ export default function StepFiltersForm() {
           Step {getStepNumber()} of {getTotalSteps()}
         </div>
         <div className="w-full max-w-md mx-auto">
-          <Progress 
-            value={(getStepNumber() / getTotalSteps()) * 100} 
+          <Progress
+            value={(getStepNumber() / getTotalSteps()) * 100}
             className="h-2"
           />
         </div>
       </div>
 
       {/* Main Form Card */}
-      <Card className="bg-white border-0 shadow-sm rounded-2xl">
+      <Card
+        ref={formCardRef}
+        className="bg-white border-0 shadow-sm rounded-2xl"
+      >
         <CardHeader className="text-center pb-6">
           <CardDescription className="text-gray-500 max-w-md mx-auto">
             {currentStep === "basic" &&
@@ -434,17 +571,13 @@ export default function StepFiltersForm() {
                   <Button
                     onClick={() => {
                       setCurrentStep("accords");
-                      // Scroll to top and focus on first interactive element
+                      // Use Jotai smooth scroll to form card
                       setTimeout(() => {
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                        const firstInteractive = document.querySelector('[data-step-content] input, [data-step-content] button, [data-step-content] [tabindex="0"]') as HTMLElement;
-                        if (firstInteractive) {
-                          firstInteractive.focus();
-                        }
+                        scrollToForm();
                       }, 100);
                     }}
                     disabled={!canProceedFromBasic}
-                    className="bg-whiff-lime text-black hover:opacity-90 px-6"
+                    className="bg-whiff-lime text-black hover:bg-whiff-lime/10 px-6"
                   >
                     Next <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
@@ -477,6 +610,7 @@ export default function StepFiltersForm() {
                     filteredOwnedPerfumeOptions={filteredOwnedPerfumeOptions}
                     onAddOwnedPerfume={addOwnedPerfume}
                     onRemoveOwnedPerfume={removeOwnedPerfume}
+                    perfumeNames={perfumeNames}
                   />
 
                   <CommonalitySlider
@@ -497,10 +631,12 @@ export default function StepFiltersForm() {
                   {dontKnowAccords ? (
                     <Button
                       onClick={onSubmit}
-                      disabled={!canProceedFromAccords || loading}
+                      disabled={
+                        !canProceedFromAccords || fetchingRecommendations
+                      }
                       className="bg-whiff-lime text-black hover:opacity-90 px-6"
                     >
-                      {loading ? (
+                      {fetchingRecommendations ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                           Finding matches...
@@ -516,17 +652,13 @@ export default function StepFiltersForm() {
                     <Button
                       onClick={() => {
                         setCurrentStep("notes");
-                        // Scroll to top and focus on first interactive element
+                        // Use Jotai smooth scroll to form card
                         setTimeout(() => {
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
-                          const firstInteractive = document.querySelector('[data-step-content] input, [data-step-content] button, [data-step-content] [tabindex="0"]') as HTMLElement;
-                          if (firstInteractive) {
-                            firstInteractive.focus();
-                          }
+                          scrollToForm();
                         }, 100);
                       }}
                       disabled={!canProceedFromAccords}
-                      className="bg-whiff-lime text-black hover:opacity-90 px-6"
+                      className="bg-whiff-lime text-black hover:bg-whiff-lime/10 px-6"
                     >
                       Next <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
@@ -569,10 +701,10 @@ export default function StepFiltersForm() {
 
                   <Button
                     onClick={onSubmit}
-                    disabled={!canSubmit || loading}
+                    disabled={!canSubmit || fetchingRecommendations}
                     className="bg-whiff-lime text-black hover:opacity-90 px-6"
                   >
-                    {loading ? (
+                    {fetchingRecommendations ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         Finding perfect matches...

@@ -27,7 +27,15 @@ class GraphFragranceRecommender:
         """Load the fragrance datasets."""
         self.women_df = pd.read_csv(women_file)
         self.men_df = pd.read_csv(men_file)
-        print(f"Loaded {len(self.women_df)} women's fragrances and {len(self.men_df)} men's fragrances")
+        
+        # Filter out rows with null main_accords and other key fields
+        original_women_count = len(self.women_df)
+        original_men_count = len(self.men_df)
+        
+        self.women_df = self.women_df.dropna(subset=['main_accords', 'name', 'by'])
+        self.men_df = self.men_df.dropna(subset=['main_accords', 'name', 'by'])
+        
+        print(f"Loaded and filtered {len(self.women_df)} women's fragrances (from {original_women_count}) and {len(self.men_df)} men's fragrances (from {original_men_count})")
         return self
 
     def normalize_note(self, note):

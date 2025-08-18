@@ -23,6 +23,35 @@ export const NotesSelection = ({
   onToggleDryDownNote,
   filteredNotes,
 }: NotesSelectionProps) => {
+  
+  // Handle Enter key press and auto-clear after selection
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      
+      // If there's a search query, try to find a match
+      if (searchQuery.trim()) {
+        // First try exact match (case-insensitive)
+        const exactMatch = filteredNotes.find(
+          note => note.toLowerCase() === searchQuery.toLowerCase().trim()
+        );
+        
+        // If no exact match, use the first filtered result
+        const noteToSelect = exactMatch || filteredNotes[0];
+        
+        if (noteToSelect) {
+          onToggleNote(noteToSelect);
+          onSearchChange(''); // Clear the input after selection
+        }
+      }
+    }
+  };
+  
+  // Handle click selection and auto-clear
+  const handleNoteClick = (note: string) => {
+    onToggleNote(note);
+    onSearchChange(''); // Clear the input after selection
+  };
   return (
     <div className="space-y-4">
       <div className="flex items-center space-x-2">
@@ -40,10 +69,11 @@ export const NotesSelection = ({
           <div className="relative">
             <input
               type="text"
-              placeholder="Search notes..."
+              placeholder="Search notes... (press Enter to select)"
               className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-whiff-lime focus:ring-opacity-50"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
+              onKeyPress={handleKeyPress}
             />
             {searchQuery && (
               <Button
@@ -61,28 +91,41 @@ export const NotesSelection = ({
           {searchQuery && (
             <div className="max-h-40 overflow-y-auto border rounded-md shadow-sm bg-white">
               {filteredNotes.length > 0 ? (
-                filteredNotes.map((note) => (
-                  <div
-                    key={note}
-                    className={`px-3 py-2 cursor-pointer hover:bg-gray-100 ${
-                      selectedNotes.includes(note)
-                        ? dryDownNotes.includes(note)
-                          ? "bg-amber-50"
-                          : "bg-rose-50"
-                        : ""
-                    }`}
-                    onClick={() => onToggleNote(note)}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="flex-grow">{note}</span>
-                      <div className="flex items-center space-x-2">
-                        {selectedNotes.includes(note) && (
-                          <CheckIcon className="h-4 w-4 text-whiff-magenta" />
-                        )}
+                filteredNotes.map((note, index) => {
+                  // Check if this is the first match (will be selected on Enter)
+                  const isFirstMatch = index === 0;
+                  const exactMatch = filteredNotes.find(
+                    n => n.toLowerCase() === searchQuery.toLowerCase().trim()
+                  );
+                  const isExactMatch = note === exactMatch;
+                  
+                  return (
+                    <div
+                      key={note}
+                      className={`px-3 py-2 cursor-pointer hover:bg-gray-100 ${
+                        selectedNotes.includes(note)
+                          ? dryDownNotes.includes(note)
+                            ? "bg-amber-50"
+                            : "bg-rose-50"
+                          : isExactMatch
+                            ? "bg-whiff-lime bg-opacity-10 border-l-2 border-whiff-lime"
+                            : isFirstMatch
+                              ? "bg-blue-50 border-l-2 border-blue-300"
+                              : ""
+                      }`}
+                      onClick={() => handleNoteClick(note)}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="flex-grow">{note}</span>
+                        <div className="flex items-center space-x-2">
+                          {selectedNotes.includes(note) && (
+                            <CheckIcon className="h-4 w-4 text-whiff-magenta" />
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               ) : (
                 <div className="px-3 py-2 text-gray-500 text-center">
                   No matching notes
