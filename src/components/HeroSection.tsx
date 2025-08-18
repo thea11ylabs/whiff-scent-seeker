@@ -15,9 +15,9 @@ const HeroSection = () => {
                 <span>Best Scent</span>
               </h1>
               <p className="text-lg md:text-xl text-gray-700 mb-8 max-w-lg">
-                Indecisive about fragrances? We've got you! Discover
-                personalized perfume recommendations tailored to your
-                preferences and budget.
+                Indecisive about fragrances? We've got you! Our advanced 
+                matching system uses comprehensive fragrance data to find 
+                scents that perfectly align with your preferences.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button
@@ -25,7 +25,7 @@ const HeroSection = () => {
                   size="lg"
                   className="bg-black text-white hover:bg-whiff-dark-gray"
                 >
-                  <Link to="/coming-soon">
+                  <Link to="/quiz">
                     Try Whiff <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>

@@ -11,8 +11,8 @@ const CTASection = () => {
             Ready to Find Your Perfect Scent?
           </h2>
           <p className="text-gray-300 mb-8 text-lg">
-            Stop wasting money on fragrances that don't fit your style. Get
-            personalized recommendations in minutes.
+            Stop guessing with fragrances. Our sophisticated matching algorithm 
+            uses extensive fragrance databases to find your perfect scent profile.
           </p>
           <Button
             asChild
