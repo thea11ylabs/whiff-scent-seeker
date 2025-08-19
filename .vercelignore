@@ -6,5 +6,7 @@ node_modules
 
 # But ensure we include CSV data files and backend code
 !*.csv
-!backend/
 !api/
+Whiff/
+**/tests/
+**/.venv/
