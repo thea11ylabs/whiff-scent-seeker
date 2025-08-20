@@ -1,0 +1,37 @@
+{
+  "total_requests": 100,
+  "successful_requests": 60,
+  "failed_requests": 40,
+  "success_rate": 60.0,
+  "total_time": 138.82483410835266,
+  "requests_per_second": 0.7203322131971726,
+  "errors": 0,
+  "avg_response_time": 8.64954393307368,
+  "median_response_time": 8.413816928863525,
+  "min_response_time": 8.039234161376953,
+  "max_response_time": 10.216282844543457,
+  "p95_response_time": 10.102623987197877,
+  "p99_response_time": 10.20254010438919,
+  "cold_start_violations": 6,
+  "status_code_breakdown": {
+    "200": 60,
+    "0": 40
+  },
+  "gender_performance": {
+    "women": {
+      "count": 20,
+      "avg_time": 8.501964879035949,
+      "max_time": 9.903987169265747
+    },
+    "men": {
+      "count": 21,
+      "avg_time": 8.67289198012579,
+      "max_time": 10.216282844543457
+    },
+    "unisex": {
+      "count": 19,
+      "avg_time": 8.779084569529482,
+      "max_time": 10.192990064620972
+    }
+  }
+}

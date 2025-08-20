@@ -1,12 +1,13 @@
 {
   "rewrites": [
     {
-      "source": "/((?!api).*)",
-      "destination": "/index.html"
+      "source": "/api/brands/([^/]+)/perfumes",
+      "destination": "/api/brand_perfumes?brand=$1"
     },
+    { "source": "/api/(.*)", "destination": "/api/$1" },
     {
-      "source": "/api/(.*)",
-      "destination": "/api/main.py"
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ],
   "headers": [
