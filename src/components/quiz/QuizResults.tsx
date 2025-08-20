@@ -28,8 +28,8 @@ interface QuizResultsProps {
   onResultsUpdate?: (newResults: RecommendItem[]) => void;
 }
 
-export const QuizResults = ({ 
-  results, 
+export const QuizResults = ({
+  results,
   onStartOver,
   gender,
   selectedAccords = [],
@@ -38,10 +38,11 @@ export const QuizResults = ({
   commonality = 3,
   longevity = "edp",
   ownedPerfumes = [],
-  onResultsUpdate 
+  onResultsUpdate,
 }: QuizResultsProps) => {
   const [priceFilter, setPriceFilter] = useState<string | null>(null);
-  const [filteredResults, setFilteredResults] = useState<RecommendItem[]>(results);
+  const [filteredResults, setFilteredResults] =
+    useState<RecommendItem[]>(results);
   const [loading, setLoading] = useState(false);
   const getCommonalityLabel = (value: number) => {
     const labels = [
@@ -64,15 +65,15 @@ export const QuizResults = ({
 
   const applyPriceFilter = async (priceRange: string | null) => {
     if (!gender || !onResultsUpdate) return;
-    
+
     setPriceFilter(priceRange);
     setLoading(true);
-    
+
     try {
       // Determine price range for API
       let maxPrice = 500; // Default max
       if (priceRange) {
-        const range = priceRanges.find(r => r.value === priceRange);
+        const range = priceRanges.find((r) => r.value === priceRange);
         if (range) maxPrice = range.max;
       }
 
@@ -91,11 +92,11 @@ export const QuizResults = ({
           exclude_perfumes: ownedPerfumes,
         }),
       });
-      
+
       setFilteredResults(res.results);
       onResultsUpdate(res.results);
     } catch (error) {
-      console.error('Failed to apply price filter:', error);
+      // Silent error handling
     } finally {
       setLoading(false);
     }
@@ -110,11 +111,13 @@ export const QuizResults = ({
     <div className="space-y-6">
       {/* Sticky Price Filter Section */}
       {gender && onResultsUpdate && (
-        <div className="sticky top-44 z-30 bg-white/95 backdrop-blur-sm border border-gray-200 rounded-xl shadow-sm mb-6">
-          <CardContent className="p-4">
+        <div className="sticky md:static top-64 z-30 bg-white/80 backdrop-blur-md border border-white/20 rounded-xl shadow-lg mb-6 before:absolute before:inset-0 before:bg-gradient-to-r before:from-white/10 before:to-white/5 before:rounded-xl before:pointer-events-none">
+          <CardContent className="p-4 relative">
             <div className="flex items-center gap-2 mb-3">
               <Filter className="h-4 w-4 text-gray-600" />
-              <Label className="text-sm font-medium text-gray-700">Filter by Price Range</Label>
+              <Label className="text-sm font-medium text-gray-700">
+                Filter by Price Range
+              </Label>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -122,7 +125,11 @@ export const QuizResults = ({
                 size="sm"
                 onClick={() => applyPriceFilter(null)}
                 disabled={loading}
-                className={!priceFilter ? "bg-whiff-lime text-black hover:opacity-90" : ""}
+                className={
+                  !priceFilter
+                    ? "bg-whiff-lime text-black hover:opacity-90"
+                    : ""
+                }
               >
                 All Prices
               </Button>
@@ -133,7 +140,11 @@ export const QuizResults = ({
                   size="sm"
                   onClick={() => applyPriceFilter(range.value)}
                   disabled={loading}
-                  className={priceFilter === range.value ? "bg-whiff-lime text-black hover:opacity-90" : ""}
+                  className={
+                    priceFilter === range.value
+                      ? "bg-whiff-lime text-black hover:opacity-90"
+                      : ""
+                  }
                 >
                   <DollarSign className="h-3 w-3 mr-1" />
                   {range.label}
@@ -164,7 +175,7 @@ export const QuizResults = ({
             >
               <Card className="bg-white border-gray-200 shadow-sm hover:shadow-md transition-shadow rounded-xl">
                 <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between">
+                  <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <CardTitle className="text-lg font-semibold text-black line-clamp-2">
                         {result.link ? (
@@ -214,7 +225,7 @@ export const QuizResults = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2">
+                  <div className="flex items-center justify-between pt-2 mb-3">
                     <Badge variant="outline" className="text-xs">
                       <TrendingUp className="h-3 w-3 mr-1" />
                       {getCommonalityLabel(Math.round(result.w_comm))}
@@ -228,6 +239,37 @@ export const QuizResults = ({
                         : "EDP"}
                     </Badge>
                   </div>
+
+                  {/* Buy from FragranceNet Button */}
+                  {result.link && (
+                    <Button
+                      asChild
+                      className="w-full bg-whiff-lime text-black hover:bg-whiff-lime/90 font-medium"
+                      size="sm"
+                    >
+                      <a
+                        href={result.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-2"
+                      >
+                        <span>Buy from FragranceNet</span>
+                        <svg
+                          className="h-3 w-3"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                          />
+                        </svg>
+                      </a>
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             </motion.div>

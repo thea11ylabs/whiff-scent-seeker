@@ -27,12 +27,19 @@ import { CommonalitySlider } from "./CommonalitySlider";
 import { AccordSelection } from "./AccordSelection";
 import { NotesSelection } from "./NotesSelection";
 import { QuizResults } from "./QuizResults";
+import { ScalablePerfumeSearch } from "./ScalablePerfumeSearch";
 import { scrollOptionsAtom } from "@/lib/atoms";
 
 type Step = "basic" | "accords" | "notes" | "results";
 type ProblemType = "indecisive" | "skin-chemistry" | "sensitive";
 
-export default function StepFiltersForm() {
+interface StepFiltersFormProps {
+  onResultsStateChange?: (showingResults: boolean) => void;
+}
+
+export default function StepFiltersForm({
+  onResultsStateChange,
+}: StepFiltersFormProps = {}) {
   const [currentStep, setCurrentStep] = useState<Step>("basic");
   const [problem, setProblem] = useState<ProblemType>("indecisive");
   const [gender, setGender] = useState<Gender>("women");
@@ -58,26 +65,26 @@ export default function StepFiltersForm() {
   // Scroll management - simple ref approach
   const formCardRef = useRef<HTMLDivElement>(null);
   const scrollOptions = useAtomValue(scrollOptionsAtom);
-  
+
   // Scroll to form helper function
   const scrollToForm = useCallback(() => {
     if (formCardRef.current) {
       const element = formCardRef.current;
       const elementTop = element.getBoundingClientRect().top;
       const offsetTop = window.pageYOffset + elementTop - scrollOptions.offset;
-      
+
       window.scrollTo({
         top: Math.max(0, offsetTop),
-        behavior: scrollOptions.behavior
+        behavior: scrollOptions.behavior,
       });
-      
+
       // Focus first interactive element after scroll
       setTimeout(() => {
         const firstInteractive = element.querySelector(
           'input, button, [tabindex="0"], [data-focus-target]'
         ) as HTMLElement;
-        
-        if (firstInteractive && typeof firstInteractive.focus === 'function') {
+
+        if (firstInteractive && typeof firstInteractive.focus === "function") {
           firstInteractive.focus({ preventScroll: true });
         }
       }, scrollOptions.focusDelay);
@@ -165,19 +172,19 @@ export default function StepFiltersForm() {
 
   const canProceedFromAccords = useMemo(() => {
     if (dontKnowAccords) {
-      return ownedPerfumes.length > 0;
+      return selectedAccords.length >= 2 || ownedPerfumes.length > 0;
     }
-    return selectedAccords.length > 0;
+    return selectedAccords.length >= 2;
   }, [selectedAccords, dontKnowAccords, ownedPerfumes]);
 
   const canSubmit = useMemo(() => {
-    // Standard flow - needs either accords or notes
+    // Standard flow - needs at least 2 accords or some notes
     if (!dontKnowAccords) {
-      return selectedAccords.length > 0 || selectedNotes.length > 0;
+      return selectedAccords.length >= 2 || selectedNotes.length > 0;
     }
-    // Alternative flow - needs at least one owned perfume
+    // Alternative flow - needs at least 2 accords OR at least one owned perfume
     else {
-      return ownedPerfumes.length > 0;
+      return selectedAccords.length >= 2 || ownedPerfumes.length > 0;
     }
   }, [selectedAccords, selectedNotes, dontKnowAccords, ownedPerfumes]);
 
@@ -225,24 +232,23 @@ export default function StepFiltersForm() {
       // Wait for both API and minimum loading time
       const [res] = await Promise.all([
         apiPromise,
-        new Promise(resolve => {
+        new Promise((resolve) => {
           const elapsed = Date.now() - startTime;
           const remaining = Math.max(0, minLoadingTime - elapsed);
           setTimeout(resolve, remaining);
-        })
+        }),
       ]);
 
       setResults(res.results);
       setCurrentStep("results");
-      
+
       // Scroll to top after results are set and step changes
       setTimeout(() => {
         window.scrollTo({
           top: 0,
-          behavior: 'smooth'
+          behavior: "smooth",
         });
       }, 100);
-      
     } catch {
       setError("Failed to get recommendations");
     } finally {
@@ -289,9 +295,12 @@ export default function StepFiltersForm() {
   const handleDontKnowAccordsChange = (value: boolean) => {
     setDontKnowAccords(value);
     if (value) {
+      // When checking "I'm not familiar", clear any selected accords
       setSelectedAccords([]);
     } else {
+      // When unchecking "I'm not familiar", clear owned perfumes AND selected accords
       setOwnedPerfumes([]);
+      setSelectedAccords([]);
     }
   };
 
@@ -315,30 +324,34 @@ export default function StepFiltersForm() {
     return 3; // basic + accords + notes
   };
 
+  // Notify parent about results state changes
+  useEffect(() => {
+    const showingResults = results && currentStep === "results";
+    onResultsStateChange?.(!!showingResults);
+  }, [results, currentStep, onResultsStateChange]);
+
   // Show results overlay if we have results
   if (results && currentStep === "results") {
     return (
       <div className="space-y-8">
         {/* Sticky Header with Update Preferences Button */}
-        <div className="sticky top-20 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-100 pb-4 mb-6">
-          <Card className="bg-white border-0 shadow-sm rounded-2xl">
-            <CardHeader className="text-center pb-4">
-              <CardTitle className="text-2xl font-medium text-gray-900">
-                Your Perfect Matches
-              </CardTitle>
-              <CardDescription className="text-gray-500 max-w-md mx-auto">
-                Based on your preferences, here are our top recommendations
-              </CardDescription>
-              <Button
-                variant="outline"
-                onClick={handleUpdatePreferences}
-                className="mt-4 border-whiff-magenta text-whiff-magenta hover:bg-whiff-magenta hover:text-white text-sm transition-all"
-              >
-                ← Update Preferences
-              </Button>
-            </CardHeader>
-          </Card>
-        </div>
+        <Card className="sticky md:static top-20 z-40 bg-white border-0 shadow-sm rounded-2xl">
+          <CardHeader className="text-center pb-4">
+            <CardTitle className="text-2xl font-medium text-gray-900">
+              Your Perfect Matches
+            </CardTitle>
+            <CardDescription className="text-gray-500 max-w-md mx-auto">
+              Based on your preferences, here are our top recommendations
+            </CardDescription>
+            <Button
+              variant="outline"
+              onClick={handleUpdatePreferences}
+              className="mt-4 border-whiff-magenta text-whiff-magenta hover:bg-whiff-magenta hover:text-white text-sm transition-all"
+            >
+              ← Update Preferences
+            </Button>
+          </CardHeader>
+        </Card>
 
         {/* Scrollable Results Section with proper spacing */}
         <div className="pt-4">
@@ -361,7 +374,7 @@ export default function StepFiltersForm() {
             </CardContent>
           </Card>
         </div>
-        
+
         {/* Bottom spacing for better scrolling experience */}
         <div className="h-24"></div>
       </div>
@@ -381,22 +394,22 @@ export default function StepFiltersForm() {
           >
             <motion.div
               initial={{ scale: 0.8, opacity: 0, y: 20 }}
-              animate={{ 
-                scale: 1, 
-                opacity: 1, 
+              animate={{
+                scale: 1,
+                opacity: 1,
                 y: 0,
                 transition: {
                   type: "spring",
                   stiffness: 400,
                   damping: 25,
-                  duration: 0.6
-                }
+                  duration: 0.6,
+                },
               }}
-              exit={{ 
-                scale: 0.9, 
-                opacity: 0, 
+              exit={{
+                scale: 0.9,
+                opacity: 0,
                 y: -10,
-                transition: { duration: 0.2 }
+                transition: { duration: 0.2 },
               }}
               className="bg-white rounded-3xl p-8 shadow-2xl max-w-md mx-4 text-center relative overflow-hidden"
             >
@@ -408,27 +421,27 @@ export default function StepFiltersForm() {
                     "linear-gradient(45deg, rgba(186, 230, 55, 0.05) 0%, rgba(245, 101, 101, 0.05) 100%)",
                     "linear-gradient(135deg, rgba(245, 101, 101, 0.05) 0%, rgba(186, 230, 55, 0.05) 100%)",
                     "linear-gradient(225deg, rgba(186, 230, 55, 0.05) 0%, rgba(245, 101, 101, 0.05) 100%)",
-                    "linear-gradient(315deg, rgba(245, 101, 101, 0.05) 0%, rgba(186, 230, 55, 0.05) 100%)"
-                  ]
+                    "linear-gradient(315deg, rgba(245, 101, 101, 0.05) 0%, rgba(186, 230, 55, 0.05) 100%)",
+                  ],
                 }}
                 transition={{
                   duration: 4,
                   repeat: Infinity,
-                  ease: "easeInOut"
+                  ease: "easeInOut",
                 }}
               />
-              
+
               {/* Illustration with floating animation */}
               <motion.div
                 className="relative z-10 mb-6"
-                animate={{ 
+                animate={{
                   y: [0, -5, 0],
-                  rotate: [0, 1, 0, -1, 0]
+                  rotate: [0, 1, 0, -1, 0],
                 }}
                 transition={{
                   duration: 3,
                   repeat: Infinity,
-                  ease: "easeInOut"
+                  ease: "easeInOut",
                 }}
               >
                 <div className="w-48 h-48 mx-auto">
@@ -441,7 +454,7 @@ export default function StepFiltersForm() {
               </motion.div>
 
               <div className="space-y-4 relative z-10">
-                <motion.h3 
+                <motion.h3
                   className="text-2xl font-semibold text-gray-900"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -450,17 +463,18 @@ export default function StepFiltersForm() {
                   Finding Your Perfect Matches
                 </motion.h3>
 
-                <motion.p 
+                <motion.p
                   className="text-gray-600 text-sm leading-relaxed max-w-xs mx-auto"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
                 >
-                  Analyzing thousands of fragrances to discover your ideal scents...
+                  Analyzing thousands of fragrances to discover your ideal
+                  scents...
                 </motion.p>
 
                 {/* Enhanced Progress bar */}
-                <motion.div 
+                <motion.div
                   className="mt-8"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -470,9 +484,9 @@ export default function StepFiltersForm() {
                     <motion.div
                       className="h-full bg-gradient-to-r from-whiff-lime via-whiff-lime/90 to-whiff-magenta/60 rounded-full shadow-sm"
                       initial={{ width: "0%", x: "-100%" }}
-                      animate={{ 
+                      animate={{
                         width: ["0%", "100%", "100%"],
-                        x: ["-100%", "0%", "0%"]
+                        x: ["-100%", "0%", "0%"],
                       }}
                       transition={{
                         duration: 1.2,
@@ -483,7 +497,7 @@ export default function StepFiltersForm() {
                       }}
                     />
                   </div>
-                  
+
                   {/* Animated dots */}
                   <div className="flex justify-center items-center mt-4 space-x-1">
                     {[0, 1, 2].map((i) => (
@@ -492,19 +506,19 @@ export default function StepFiltersForm() {
                         className="w-2 h-2 bg-whiff-lime rounded-full"
                         animate={{
                           scale: [1, 1.3, 1],
-                          opacity: [0.4, 1, 0.4]
+                          opacity: [0.4, 1, 0.4],
                         }}
                         transition={{
                           duration: 1,
                           repeat: Infinity,
                           delay: i * 0.2,
-                          ease: "easeInOut"
+                          ease: "easeInOut",
                         }}
                       />
                     ))}
                   </div>
-                  
-                  <motion.p 
+
+                  <motion.p
                     className="text-xs text-gray-500 mt-3"
                     animate={{ opacity: [0.6, 1, 0.6] }}
                     transition={{ duration: 2, repeat: Infinity }}
@@ -540,8 +554,7 @@ export default function StepFiltersForm() {
           <CardDescription className="text-gray-500 max-w-md mx-auto">
             {currentStep === "basic" &&
               "Let's start with some basic preferences"}
-            {currentStep === "accords" &&
-              "Now, tell us about fragrance families you like"}
+            {currentStep === "accords" && "Now, tell us about accords you like"}
             {currentStep === "notes" &&
               "Finally, let's get specific about notes you enjoy"}
           </CardDescription>
@@ -596,34 +609,86 @@ export default function StepFiltersForm() {
                 className="space-y-6"
                 data-step-content
               >
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                  <AccordSelection
-                    accords={accords}
-                    selectedAccords={selectedAccords}
-                    onAccordsChange={setSelectedAccords}
-                    dontKnowAccords={dontKnowAccords}
-                    onDontKnowAccordsChange={handleDontKnowAccordsChange}
-                    ownedPerfumes={ownedPerfumes}
-                    onOwnedPerfumesChange={setOwnedPerfumes}
-                    currentPerfumeInput={currentPerfumeInput}
-                    onCurrentPerfumeInputChange={setCurrentPerfumeInput}
-                    filteredOwnedPerfumeOptions={filteredOwnedPerfumeOptions}
-                    onAddOwnedPerfume={addOwnedPerfume}
-                    onRemoveOwnedPerfume={removeOwnedPerfume}
-                    perfumeNames={perfumeNames}
-                  />
+                {/* Desktop layout when "don't know" is checked */}
+                {dontKnowAccords ? (
+                  <div className="lg:grid lg:grid-cols-2 lg:gap-8 space-y-6 lg:space-y-0">
+                    {/* Left side: Accord selection */}
+                    <AccordSelection
+                      accords={accords}
+                      selectedAccords={selectedAccords}
+                      onAccordsChange={setSelectedAccords}
+                      dontKnowAccords={dontKnowAccords}
+                      onDontKnowAccordsChange={handleDontKnowAccordsChange}
+                      ownedPerfumes={ownedPerfumes}
+                      onOwnedPerfumesChange={setOwnedPerfumes}
+                      currentPerfumeInput={currentPerfumeInput}
+                      onCurrentPerfumeInputChange={setCurrentPerfumeInput}
+                      filteredOwnedPerfumeOptions={filteredOwnedPerfumeOptions}
+                      onAddOwnedPerfume={addOwnedPerfume}
+                      onRemoveOwnedPerfume={removeOwnedPerfume}
+                      perfumeNames={perfumeNames}
+                      gender={gender}
+                      hideScalablePerfumeSearch={true}
+                    />
 
-                  <CommonalitySlider
-                    value={commonality}
-                    onChange={setCommonality}
-                  />
-                </div>
+                    {/* Right side: Perfume search + Commonality */}
+                    <div className="space-y-6">
+                      <CommonalitySlider
+                        value={commonality}
+                        onChange={setCommonality}
+                      />
 
-                <div className="flex justify-between pt-4">
+                      <div className="space-y-6 p-4 bg-gray-50 rounded-lg">
+                        <div className="mb-4">
+                          <h3 className="text-sm font-medium text-gray-700 mb-2">
+                            Tell us about perfumes you already own:
+                          </h3>
+                          <p className="text-xs text-gray-600">
+                            This helps us understand your preferences better
+                            than selecting fragrance families.
+                          </p>
+                        </div>
+                        <ScalablePerfumeSearch
+                          ownedPerfumes={ownedPerfumes}
+                          onAddOwnedPerfume={addOwnedPerfume}
+                          onRemoveOwnedPerfume={removeOwnedPerfume}
+                          gender={gender}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  /* Standard layout */
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <AccordSelection
+                      accords={accords}
+                      selectedAccords={selectedAccords}
+                      onAccordsChange={setSelectedAccords}
+                      dontKnowAccords={dontKnowAccords}
+                      onDontKnowAccordsChange={handleDontKnowAccordsChange}
+                      ownedPerfumes={ownedPerfumes}
+                      onOwnedPerfumesChange={setOwnedPerfumes}
+                      currentPerfumeInput={currentPerfumeInput}
+                      onCurrentPerfumeInputChange={setCurrentPerfumeInput}
+                      filteredOwnedPerfumeOptions={filteredOwnedPerfumeOptions}
+                      onAddOwnedPerfume={addOwnedPerfume}
+                      onRemoveOwnedPerfume={removeOwnedPerfume}
+                      perfumeNames={perfumeNames}
+                      gender={gender}
+                    />
+
+                    <CommonalitySlider
+                      value={commonality}
+                      onChange={setCommonality}
+                    />
+                  </div>
+                )}
+
+                <div className="flex justify-between pt-24">
                   <Button
                     variant="outline"
                     onClick={() => setCurrentStep("basic")}
-                    className="px-6"
+                    className="px-4"
                   >
                     <ArrowLeft className="mr-2 h-4 w-4" /> Back
                   </Button>
@@ -634,7 +699,7 @@ export default function StepFiltersForm() {
                       disabled={
                         !canProceedFromAccords || fetchingRecommendations
                       }
-                      className="bg-whiff-lime text-black hover:opacity-90 px-6"
+                      className="bg-whiff-lime text-black hover:bg-whiff-lime/10 px-4"
                     >
                       {fetchingRecommendations ? (
                         <>
@@ -644,7 +709,7 @@ export default function StepFiltersForm() {
                       ) : (
                         <>
                           <Sparkles className="mr-2 h-4 w-4" />
-                          Get Recommendations
+                          Recommendations
                         </>
                       )}
                     </Button>
@@ -694,7 +759,7 @@ export default function StepFiltersForm() {
                   <Button
                     variant="outline"
                     onClick={() => setCurrentStep("accords")}
-                    className="px-6"
+                    className="px-4"
                   >
                     <ArrowLeft className="mr-2 h-4 w-4" /> Back
                   </Button>
@@ -702,7 +767,7 @@ export default function StepFiltersForm() {
                   <Button
                     onClick={onSubmit}
                     disabled={!canSubmit || fetchingRecommendations}
-                    className="bg-whiff-lime text-black hover:opacity-90 px-6"
+                    className="bg-whiff-lime text-black hover:bg-whiff-lime/10 px-4"
                   >
                     {fetchingRecommendations ? (
                       <>

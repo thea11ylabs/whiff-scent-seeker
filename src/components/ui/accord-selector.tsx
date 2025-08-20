@@ -2,6 +2,107 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+
+// Comprehensive fragrance accord definitions with emojis and descriptions
+const accordEmojis: { [key: string]: { emoji: string; description: string } } =
+  {
+    // Main fragrance families
+    citrus: { emoji: "🍋", description: "Fresh lemon, bergamot" },
+    floral: { emoji: "🌸", description: "Rose, jasmine bouquet" },
+    woody: { emoji: "🌲", description: "Sandalwood, cedar" },
+    oriental: { emoji: "🏺", description: "Spices, incense, amber" },
+    fresh: { emoji: "💨", description: "Clean, airy, crisp" },
+    gourmand: { emoji: "🧁", description: "Vanilla, caramel, edible" },
+
+    // Aquatic & Marine
+    aquatic: { emoji: "🌊", description: "Ocean breeze, water" },
+    marine: { emoji: "⛵", description: "Sea salt, nautical" },
+
+    // Green & Natural
+    green: { emoji: "🌿", description: "Leaves, grass, herbs" },
+    herbal: { emoji: "🌱", description: "Mint, basil, sage" },
+    earthy: { emoji: "🌍", description: "Soil, mushroom, roots" },
+
+    // Sweet & Fruity
+    sweet: { emoji: "🍯", description: "Honey, sugar, candy" },
+    fruity: { emoji: "🍑", description: "Berries, peach, apple" },
+
+    // Spicy & Warm
+    spicy: { emoji: "🌶️", description: "Pepper, cinnamon" },
+    warm: { emoji: "🔥", description: "Cozy, embracing" },
+
+    // Animal & Sensual
+    animal: { emoji: "🦌", description: "Musk, ambergris, civet" },
+    animalic: { emoji: "🦌", description: "Musk, ambergris, civet" },
+    musky: { emoji: "🤍", description: "Clean musk, skin" },
+    sensual: { emoji: "💋", description: "Intimate, alluring" },
+
+    // Leather & Smoky
+    leather: { emoji: "🧥", description: "Leather jacket, saddle" },
+    leathery: { emoji: "🧥", description: "Leather jacket, saddle" },
+    smoky: { emoji: "🔥", description: "Incense, tobacco smoke" },
+    tobacco: { emoji: "🍂", description: "Pipe tobacco, leaves" },
+
+    // Powdery & Soft
+    powdery: { emoji: "👶", description: "Baby powder, iris" },
+    soft: { emoji: "🌤️", description: "Gentle, delicate" },
+    aldehydic: { emoji: "✨", description: "Sparkling, soapy" },
+
+    // Rich & Luxurious
+    amber: { emoji: "🟡", description: "Golden resin, warm" },
+    balsamic: { emoji: "🍯", description: "Resinous, sweet" },
+    vanilla: { emoji: "🍦", description: "Creamy vanilla bean" },
+    rich: { emoji: "💰", description: "Opulent, luxurious" },
+
+    // Synthetic & Modern
+    synthetic: { emoji: "🔬", description: "Modern, clean molecules" },
+    ozonic: { emoji: "🌬️", description: "Ozone, fresh air" },
+
+    // Specific notes that might appear as accords
+    lavender: { emoji: "💜", description: "Purple lavender fields" },
+    rose: { emoji: "🌹", description: "Classic red rose" },
+    jasmine: { emoji: "🤍", description: "White jasmine bloom" },
+    bergamot: { emoji: "🍊", description: "Earl grey citrus" },
+    sandalwood: { emoji: "🪵", description: "Creamy wood" },
+    patchouli: { emoji: "🍂", description: "Earthy, hippie" },
+    vetiver: { emoji: "🌾", description: "Grass roots" },
+    oud: { emoji: "🏺", description: "Arabian wood" },
+    cedar: { emoji: "🌲", description: "Pencil shavings" },
+    musk: { emoji: "🤍", description: "Clean skin scent" },
+
+    // Seasonal & Mood
+    summer: { emoji: "☀️", description: "Bright, sunny" },
+    winter: { emoji: "❄️", description: "Cozy, warming" },
+    evening: { emoji: "🌙", description: "Sophisticated, dark" },
+    daytime: { emoji: "🌞", description: "Light, fresh" },
+
+    // Intensity
+    light: { emoji: "🪶", description: "Delicate, subtle" },
+    intense: { emoji: "⚡", description: "Strong, powerful" },
+    bold: { emoji: "💪", description: "Confident, statement" },
+  };
+
+// Helper function to get accord info
+const getAccordInfo = (accordName: string) => {
+  const lowerName = accordName.toLowerCase().trim();
+
+  // Try the comprehensive mapping
+  if (accordEmojis[lowerName]) {
+    return {
+      name: accordName,
+      emoji: accordEmojis[lowerName].emoji,
+      description: accordEmojis[lowerName].description,
+    };
+  }
+
+  // Fallback for unknown accords
+  return {
+    name: accordName,
+    emoji: "🌺",
+    description: "Fragrance accord",
+  };
+};
 
 interface AccordSelectorProps {
   options: string[];
@@ -17,7 +118,7 @@ export function AccordSelector({
   selectedOptions,
   onChange,
   placeholder = "Select fragrance accords...",
-  maxSelections = 8,
+  maxSelections = 3,
   className = "",
 }: AccordSelectorProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -47,7 +148,7 @@ export function AccordSelector({
 
   return (
     <div className={`relative w-full ${className}`}>
-      {/* Selected Options Display */}
+      {/* Selected Options Display with Emoji Badges */}
       {selectedOptions.length > 0 && (
         <motion.div
           initial={{ opacity: 0, height: 0 }}
@@ -69,26 +170,31 @@ export function AccordSelector({
               Clear all
             </Button>
           </div>
+          
+          {/* Cute Badge Components */}
           <div className="flex flex-wrap gap-2">
-            {selectedOptions.map((option) => (
-              <motion.div
-                key={option}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                className="inline-flex items-center gap-1.5 bg-whiff-lime bg-opacity-20 text-black border border-whiff-lime rounded-full px-3 py-1.5 text-sm font-medium"
-              >
-                <span>{option}</span>
-                <button
-                  type="button"
-                  onClick={() => removeOption(option)}
-                  className="ml-1 rounded-full hover:bg-black hover:bg-opacity-10 p-0.5 transition-colors"
-                  aria-label={`Remove ${option}`}
+            {selectedOptions.map((accordName) => {
+              const accordInfo = getAccordInfo(accordName);
+              return (
+                <Badge
+                  key={accordName}
+                  variant="secondary"
+                  className="bg-whiff-lime bg-opacity-20 text-black border-whiff-lime flex items-center gap-1"
                 >
-                  <X className="h-3 w-3" />
-                </button>
-              </motion.div>
-            ))}
+                  <span>{accordInfo.emoji}</span>
+                  {accordName}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeOption(accordName);
+                    }}
+                    className="ml-1 text-gray-600 hover:text-gray-800 transition-colors"
+                  >
+                    ×
+                  </button>
+                </Badge>
+              );
+            })}
           </div>
         </motion.div>
       )}
@@ -165,7 +271,8 @@ export function AccordSelector({
                         !isSelected && selectedOptions.length >= maxSelections;
 
                       return (
-                        <button
+                        <Button
+                          variant="ghost"
                           key={option}
                           type="button"
                           onClick={() => !isDisabled && toggleOption(option)}
@@ -208,7 +315,7 @@ export function AccordSelector({
                               </div>
                             </div>
                           </div>
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>

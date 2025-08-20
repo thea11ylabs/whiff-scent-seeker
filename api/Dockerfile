@@ -26,9 +26,9 @@ RUN python -m pip install --upgrade pip \
 # Copy backend application code
 COPY backend/ ./backend/
 
-# Copy CSV datasets into the image root so _csv_path can discover them
-COPY women_sellers_with_full_details_final.csv ./
-COPY male_sellers_with_full_details_final.csv ./
+# Copy CSV datasets into the backend directory
+COPY women_sellers_with_full_details_final.csv ./backend/
+COPY male_sellers_with_full_details_final.csv ./backend/
 
 # Expose default port (Vercel will set PORT env var at runtime)
 EXPOSE 8000

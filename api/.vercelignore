@@ -1,0 +1,34 @@
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+server.log
+
+# Test files
+tests/
+*_test.py
+test_*.py
+
+# Development files
+Dockerfile
+DEPLOYMENT.md
+scripts/
+
+# Large files that aren't needed
+*.zip
+*.tar.gz

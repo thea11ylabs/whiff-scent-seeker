@@ -4,7 +4,7 @@ export interface OptionsResponse {
   gender: Gender
   accords: string[]
   notes: string[]
-  perfume_names?: string[] // Optional because it might be added later in the API
+  perfume_names: string[]
 }
 
 export interface RecommendRequest {
@@ -45,6 +45,17 @@ export interface RecommendResponse {
   results: RecommendItem[]
 }
 
+export interface BrandItem {
+  name: string
+  count: number
+}
+
+export interface BrandsResponse {
+  brands: BrandItem[]
+  total: number
+  query?: string
+}
+
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000'
 
 export async function fetchOptions(gender: Gender): Promise<OptionsResponse> {
@@ -62,3 +73,36 @@ export async function fetchRecommend(payload: RecommendRequest): Promise<Recomme
   if (!res.ok) throw new Error('Failed to get recommendations')
   return res.json()
 }
+
+export async function fetchBrands(query?: string, limit: number = 50): Promise<BrandsResponse> {
+  const url = new URL(`${API_BASE}/brands`)
+  if (query) url.searchParams.append('q', query)
+  if (limit !== 50) url.searchParams.append('limit', limit.toString())
+  
+  const res = await fetch(url.toString())
+  if (!res.ok) throw new Error('Failed to fetch brands')
+  return res.json()
+}
+
+export interface BrandPerfume {
+  name: string
+  brand: string
+  gender: string
+}
+
+export interface BrandPerfumesResponse {
+  brand: string
+  perfumes: BrandPerfume[]
+  total: number
+  returned: number
+}
+
+export async function fetchBrandPerfumes(brandName: string, gender?: Gender): Promise<BrandPerfumesResponse> {
+  const url = new URL(`${API_BASE}/brands/${encodeURIComponent(brandName)}/perfumes`)
+  if (gender) url.searchParams.append('gender', gender)
+  
+  const res = await fetch(url.toString())
+  if (!res.ok) throw new Error('Failed to fetch brand perfumes')
+  return res.json()
+}
+
