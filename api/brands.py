@@ -23,9 +23,9 @@ def load_csv_data():
         women_csv = os.path.join(api_dir, "women_sellers_with_full_details_final.csv")
         men_csv = os.path.join(api_dir, "male_sellers_with_full_details_final.csv")
         
-        # Use fragrancenet_master_df.csv if individual files don't exist
+        # Use master_parfumo.csv if individual files don't exist
         if not os.path.exists(women_csv):
-            master_csv = os.path.join(os.path.dirname(api_dir), "fragrancenet_master_df.csv")
+            master_csv = os.path.join(os.path.dirname(api_dir), "..", "master_parfumo.csv")
             if os.path.exists(master_csv):
                 df = pd.read_csv(master_csv, encoding='utf-8-sig')
                 # Split by gender
@@ -41,6 +41,7 @@ def load_csv_data():
         _data_cache["loaded"] = True
         
     except Exception as e:
+        # Always log critical errors
         print(f"Error loading CSV data: {e}")
         # Do not create mock data - let it fail properly
         raise Exception(f"CSV data loading failed: {e}")
@@ -72,6 +73,17 @@ def get_all_brands():
     return brands
 
 class handler(BaseHTTPRequestHandler):
+    def _set_cors_headers(self):
+        """Set consistent CORS headers for all responses"""
+        origin = self.headers.get('Origin')
+        try:
+            from utils.cors import set_cors_headers
+            set_cors_headers(self, origin)
+        except ImportError:
+            # Fallback to basic CORS if utils not available
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type')
     def do_GET(self):
         # Load data if needed
         load_csv_data()
@@ -80,9 +92,11 @@ class handler(BaseHTTPRequestHandler):
         parsed_url = urlparse(self.path)
         query_params = parse_qs(parsed_url.query)
         
-        # Extract query parameters
         search_query = query_params.get('q', [''])[0].strip()
-        limit = min(int(query_params.get('limit', ['50'])[0]), 200)  # Cap at 200
+        try:
+            limit = min(int(query_params.get('limit', ['50'])[0]), 200)  # Cap at 200
+        except (ValueError, IndexError):
+            limit = 50  # Default fallback
         
         try:
             all_brands = get_all_brands()
@@ -113,9 +127,7 @@ class handler(BaseHTTPRequestHandler):
             
             self.send_response(200)
             self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-            self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+            self._set_cors_headers()
             self.end_headers()
             
             self.wfile.write(json.dumps(response).encode())
@@ -123,7 +135,7 @@ class handler(BaseHTTPRequestHandler):
         except Exception as e:
             self.send_response(500)
             self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
+            self._set_cors_headers()
             self.end_headers()
             
             error_response = {
@@ -137,7 +149,5 @@ class handler(BaseHTTPRequestHandler):
     
     def do_OPTIONS(self):
         self.send_response(200)
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self._set_cors_headers()
         self.end_headers()

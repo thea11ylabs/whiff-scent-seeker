@@ -61,6 +61,17 @@ def extract_all_notes(df):
     return sorted(all_notes)
 
 class handler(BaseHTTPRequestHandler):
+    def _set_cors_headers(self):
+        """Set consistent CORS headers for all responses"""
+        origin = self.headers.get('Origin')
+        try:
+            from utils.cors import set_cors_headers
+            set_cors_headers(self, origin)
+        except ImportError:
+            # Fallback to basic CORS if utils not available
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type')
     def do_GET(self):
         # Load data if needed
         load_csv_data()
@@ -107,9 +118,7 @@ class handler(BaseHTTPRequestHandler):
             
             self.send_response(200)
             self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-            self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+            self._set_cors_headers()
             self.end_headers()
             
             self.wfile.write(json.dumps(response).encode())
@@ -117,7 +126,7 @@ class handler(BaseHTTPRequestHandler):
         except Exception as e:
             self.send_response(500)
             self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
+            self._set_cors_headers()
             self.end_headers()
             
             error_response = {
@@ -132,7 +141,5 @@ class handler(BaseHTTPRequestHandler):
     
     def do_OPTIONS(self):
         self.send_response(200)
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self._set_cors_headers()
         self.end_headers()

@@ -1,6 +1,12 @@
 from http.server import BaseHTTPRequestHandler
 import json
 import os
+try:
+    from utils.cors import set_cors_headers
+except ImportError:
+    # Fallback if utils not available
+    def set_cors_headers(handler, origin=None):
+        handler.send_header('Access-Control-Allow-Origin', '*')
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
@@ -17,7 +23,11 @@ class handler(BaseHTTPRequestHandler):
         
         self.send_response(200 if data_available else 500)
         self.send_header('Content-type', 'application/json')
-        self.send_header('Access-Control-Allow-Origin', '*')
+        
+        # Use hostname validation for CORS
+        origin = self.headers.get('Origin')
+        set_cors_headers(self, origin)
+        
         self.end_headers()
         
         response = {

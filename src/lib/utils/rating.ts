@@ -5,6 +5,10 @@
  * @returns String with star emojis representing the rating
  */
 export function formatUserRatingAsStars(rating: number | undefined, maxRating: number = 10): string {
+  if (!Number.isFinite(maxRating) || maxRating <= 0) {
+    throw new RangeError('maxRating must be a positive number')
+  }
+
   if (!rating || rating <= 0) {
     return '⭐ No rating'
   }
@@ -21,7 +25,6 @@ export function formatUserRatingAsStars(rating: number | undefined, maxRating: n
     stars += '⭐' // Using the same star for half stars for simplicity with emoji
   }
 
-  // Add the numeric rating in parentheses for reference
   return `${stars}`
 }
 
@@ -32,26 +35,21 @@ export function formatUserRatingAsStars(rating: number | undefined, maxRating: n
  * @returns String with only star emojis
  */
 export function formatUserRatingAsStarsOnly(rating: number | undefined, maxRating: number = 10): string {
+  if (!Number.isFinite(maxRating) || maxRating <= 0) {
+    throw new RangeError('maxRating must be a positive number')
+  }
+
   if (!rating || rating <= 0) {
     return '☆☆☆☆☆'
   }
-
   // Normalize rating to a 5-star scale for display
-  const normalizedRating = (rating / maxRating) * 5
-  const fullStars = Math.floor(normalizedRating)
-  const hasHalfStar = normalizedRating - fullStars >= 0.5
-  const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0)
-
+  const normalizedRating = (rating / maxRating) * 5;
+  const fullStars = Math.ceil(normalizedRating);
+  const emptyStars = 5 - fullStars
   // Generate stars
   let stars = '⭐'.repeat(fullStars)
-
-  if (hasHalfStar) {
-    stars += '⭐' // Using filled star for half stars
-  }
-
   // Add empty stars to make it 5 stars total
   stars += '☆'.repeat(emptyStars)
-
   return stars
 }
 
@@ -62,6 +60,10 @@ export function formatUserRatingAsStarsOnly(rating: number | undefined, maxRatin
  * @returns String describing the rating quality
  */
 export function getRatingQualityLabel(rating: number | undefined, maxRating: number = 10): string {
+  if (!Number.isFinite(maxRating) || maxRating <= 0) {
+    throw new RangeError('maxRating must be a positive number')
+  }
+
   if (!rating || rating <= 0) return 'Unrated'
 
   const percentage = (rating / maxRating) * 100

@@ -8,12 +8,16 @@ import sys
 # Add project root to path for imports
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+try:
+    from utils.logger import setup_logger
+    logger = setup_logger("brand_perfumes")
+except ImportError:
+    import logging
+    logging.basicConfig(level=logging.WARNING if os.getenv("VERCEL_ENV") == "production" else logging.DEBUG)
+    logger = logging.getLogger("brand_perfumes")
+
 # Global data cache
 _data_cache = {"women": None, "men": None, "loaded": False}
-
-def log(message):
-    """Simple logging function"""
-    print(f"[BRAND-PERFUMES] {message}")
 
 def load_csv_data():
     """Load CSV data if not already loaded"""
@@ -21,58 +25,58 @@ def load_csv_data():
         return
     
     try:
-        log("Loading CSV data...")
+        logger.debug("Loading CSV data...")
         # File paths
         api_dir = os.path.dirname(__file__)
         women_csv = os.path.join(api_dir, "women_sellers_with_full_details_final.csv")
         men_csv = os.path.join(api_dir, "male_sellers_with_full_details_final.csv")
         
-        # Use fragrancenet_master_df.csv if individual files don't exist
+        # Use master_parfumo.csv if individual files don't exist
         if not os.path.exists(women_csv):
-            log("Individual CSV files not found, trying master CSV...")
-            master_csv = os.path.join(os.path.dirname(api_dir), "fragrancenet_master_df.csv")
+            logger.debug("Individual CSV files not found, trying master CSV...")
+            master_csv = os.path.join(os.path.dirname(api_dir), "..", "master_parfumo.csv")
             if os.path.exists(master_csv):
-                log(f"Loading master CSV: {master_csv}")
+                logger.debug(f"Loading master CSV: {master_csv}")
                 df = pd.read_csv(master_csv, encoding='utf-8-sig')
                 # Split by gender
                 _data_cache["women"] = df[df['sex'].isin(['women', 'unisex'])].dropna(subset=['name', 'by'])
                 _data_cache["men"] = df[df['sex'].isin(['men', 'unisex'])].dropna(subset=['name', 'by'])
-                log(f"Loaded {len(_data_cache['women'])} women's perfumes, {len(_data_cache['men'])} men's perfumes")
+                logger.info(f"Loaded {len(_data_cache['women'])} women's perfumes, {len(_data_cache['men'])} men's perfumes")
             else:
                 raise FileNotFoundError("No CSV data files found")
         else:
             # Load individual files
-            log(f"Loading individual CSV files: {women_csv}, {men_csv}")
+            logger.debug(f"Loading individual CSV files: {women_csv}, {men_csv}")
             _data_cache["women"] = pd.read_csv(women_csv, encoding='utf-8-sig').dropna(subset=['name', 'by'])
             _data_cache["men"] = pd.read_csv(men_csv, encoding='utf-8-sig').dropna(subset=['name', 'by'])
-            log(f"Loaded {len(_data_cache['women'])} women's perfumes, {len(_data_cache['men'])} men's perfumes")
+            logger.info(f"Loaded {len(_data_cache['women'])} women's perfumes, {len(_data_cache['men'])} men's perfumes")
         
         _data_cache["loaded"] = True
-        log("CSV data loaded successfully")
+        logger.info("CSV data loaded successfully")
         
     except Exception as e:
-        log(f"Error loading CSV data: {e}")
+        logger.error(f"Error loading CSV data: {e}")
         raise Exception(f"CSV data loading failed: {e}")
 
 def get_brand_perfumes(brand_name, gender=None, limit=100):
     """Get perfumes for a specific brand with logging"""
-    log(f"Searching for brand: '{brand_name}', gender: {gender}, limit: {limit}")
+    logger.debug(f"Searching for brand: '{brand_name}', gender: {gender}, limit: {limit}")
     
     if _data_cache["women"] is None or _data_cache["men"] is None:
-        log("No data available in cache")
+        logger.debug("No data available in cache")
         return []
     
     # Combine datasets or use specific gender - EXACT same as main.py
     if gender and gender in ['women', 'men']:
         dfs = [_data_cache[gender]]
-        log(f"Using {gender} dataset only")
+        logger.debug(f"Using {gender} dataset only")
     else:
         dfs = [_data_cache["women"], _data_cache["men"]]
-        log("Using both women and men datasets")
+        logger.debug("Using both women and men datasets")
     
     perfumes = []
     brand_lower = brand_name.lower().strip()
-    log(f"Searching for brand (lowercase): '{brand_lower}'")
+    logger.debug(f"Searching for brand (lowercase): '{brand_lower}'")
     
     for df in dfs:
         # Filter by brand name - EXACT same logic as main.py
@@ -81,7 +85,7 @@ def get_brand_perfumes(brand_name, gender=None, limit=100):
             df['by'].str.lower().str.strip().eq(brand_lower)
         ]
         
-        log(f"Found {len(brand_matches)} matches in dataset with {len(df)} total perfumes")
+        logger.debug(f"Found {len(brand_matches)} matches in dataset with {len(df)} total perfumes")
         
         for _, row in brand_matches.iterrows():
             perfume_name = row.get('name')
@@ -92,7 +96,7 @@ def get_brand_perfumes(brand_name, gender=None, limit=100):
                     "gender": row.get('sex', 'unisex')
                 })
     
-    log(f"Found {len(perfumes)} total perfumes before deduplication")
+    logger.debug(f"Found {len(perfumes)} total perfumes before deduplication")
     
     # Remove duplicates and sort - EXACT same as main.py
     seen = set()
@@ -107,13 +111,24 @@ def get_brand_perfumes(brand_name, gender=None, limit=100):
     unique_perfumes.sort(key=lambda x: x['name'].lower())
     result_perfumes = unique_perfumes[:limit]
     
-    log(f"Returning {len(result_perfumes)} unique perfumes after deduplication and limit")
+    logger.debug(f"Returning {len(result_perfumes)} unique perfumes after deduplication and limit")
     return result_perfumes
 
 class handler(BaseHTTPRequestHandler):
+    def _set_cors_headers(self):
+        """Set consistent CORS headers for all responses"""
+        origin = self.headers.get('Origin')
+        try:
+            from utils.cors import set_cors_headers
+            set_cors_headers(self, origin)
+        except ImportError:
+            # Fallback to basic CORS if utils not available
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type')
     def do_GET(self):
-        log(f"Incoming request: {self.path}")
-        log(f"Raw query string: {urlparse(self.path).query}")
+        logger.debug(f"Incoming request: {self.path}")
+        logger.debug(f"Raw query string: {urlparse(self.path).query}")
         
         # Load data if needed
         load_csv_data()
@@ -121,17 +136,17 @@ class handler(BaseHTTPRequestHandler):
         # Parse URL and query parameters
         parsed_url = urlparse(self.path)
         query_params = parse_qs(parsed_url.query)
-        log(f"Parsed query params: {query_params}")
+        logger.debug(f"Parsed query params: {query_params}")
         
         # Extract brand name from query parameter (set by vercel.json rewrite)
         brand_name = query_params.get('brand', [''])[0].strip()
-        log(f"Extracted brand name: '{brand_name}'")
+        logger.debug(f"Extracted brand name: '{brand_name}'")
         
         if not brand_name:
-            log("ERROR: Brand name is missing")
+            logger.warning("Brand name is missing in request")
             self.send_response(400)
             self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
+            self._set_cors_headers()
             self.end_headers()
             
             error_response = {
@@ -151,7 +166,7 @@ class handler(BaseHTTPRequestHandler):
             gender = None
         
         limit = min(int(query_params.get('limit', ['100'])[0]), 500)  # Cap at 500
-        log(f"Final params - brand: '{brand_name}', gender: {gender}, limit: {limit}")
+        logger.debug(f"Final params - brand: '{brand_name}', gender: {gender}, limit: {limit}")
         
         try:
             perfumes = get_brand_perfumes(brand_name, gender, limit)
@@ -163,22 +178,20 @@ class handler(BaseHTTPRequestHandler):
                 "returned": len(perfumes)
             }
             
-            log(f"SUCCESS: Returning {len(perfumes)} perfumes for brand '{brand_name}'")
+            logger.info(f"SUCCESS: Returning {len(perfumes)} perfumes for brand '{brand_name}'")
             
             self.send_response(200)
             self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-            self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+            self._set_cors_headers()
             self.end_headers()
             
             self.wfile.write(json.dumps(response).encode())
             
         except Exception as e:
-            log(f"ERROR: {str(e)}")
+            logger.error(f"Brand perfumes fetch failed: {str(e)}")
             self.send_response(500)
             self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
+            self._set_cors_headers()
             self.end_headers()
             
             error_response = {
@@ -192,9 +205,7 @@ class handler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(error_response).encode())
     
     def do_OPTIONS(self):
-        log("OPTIONS request received")
+        logger.debug("OPTIONS request received")
         self.send_response(200)
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self._set_cors_headers()
         self.end_headers()

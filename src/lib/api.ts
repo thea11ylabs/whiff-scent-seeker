@@ -55,6 +55,8 @@ export interface BrandsResponse {
   query?: string
 }
 
+import { devLog, devWarn, devApiLog, devError } from './utils/logger'
+
 // Network error retry utility
 const MAX_RETRIES = 2
 const RETRY_DELAY = 1000
@@ -75,17 +77,17 @@ const isNetworkError = (error: unknown): boolean => {
 const delay = (ms: number): Promise<void> => 
   new Promise(resolve => setTimeout(resolve, ms))
 
-// Smart API base detection with logging
+// Smart API base detection
 const getApiBase = () => {
   const envBase = import.meta.env.VITE_API_BASE
-  console.log('🔧 API Config:', {
+  devApiLog('API Config', {
     VITE_API_BASE: envBase,
     window_origin: typeof window !== 'undefined' ? window.location.origin : 'no-window',
     hostname: typeof window !== 'undefined' ? window.location.hostname : 'no-hostname'
   })
   
   if (envBase) {
-    console.log('✅ Using VITE_API_BASE:', envBase)
+    devApiLog('Using VITE_API_BASE', envBase)
     return envBase
   }
   
@@ -93,17 +95,17 @@ const getApiBase = () => {
   if (typeof window !== 'undefined') {
     const hostname = window.location.hostname
     if (hostname.includes('vercel.app')) {
-      console.log('🌐 Detected Vercel deployment, using /api')
+      devApiLog('Detected Vercel deployment, using /api')
       return '/api'
     }
   }
   
-  console.log('🏠 Using localhost fallback')
+  devApiLog('Using localhost fallback')
   return 'http://localhost:8000'
 }
 
 const API_BASE = getApiBase()
-console.log('🎯 Final API_BASE:', API_BASE)
+devApiLog('Final API_BASE', API_BASE)
 
 // Simple retry wrapper
 const fetchWithRetry = async (url: string, options?: RequestInit, retries: number = MAX_RETRIES): Promise<Response> => {
@@ -111,7 +113,7 @@ const fetchWithRetry = async (url: string, options?: RequestInit, retries: numbe
     return await fetch(url, options)
   } catch (error) {
     if (retries > 0 && isNetworkError(error)) {
-      console.warn(`Network error, retrying in ${RETRY_DELAY}ms...`, error)
+      devWarn(`Network error, retrying in ${RETRY_DELAY}ms...`, error)
       await delay(RETRY_DELAY)
       return fetchWithRetry(url, options, retries - 1)
     }
@@ -136,36 +138,33 @@ export async function fetchRecommend(payload: RecommendRequest): Promise<Recomme
 }
 
 export async function fetchBrands(query?: string, limit: number = 50): Promise<BrandsResponse> {
-  console.log('🏪 fetchBrands called with:', { query, limit, API_BASE })
+  devApiLog('fetchBrands called', { query, limit, API_BASE })
   
   try {
     // Build URL manually to avoid 'Invalid URL' errors
     const params = new URLSearchParams()
     if (query) {
       params.append('q', query)
-      console.log('🔍 Added query param:', query)
+      devApiLog('Added query param', query)
     }
     if (limit !== 50) {
       params.append('limit', limit.toString())
-      console.log('📏 Added limit param:', limit)
+      devApiLog('Added limit param', limit)
     }
     
     const queryString = params.toString()
     const url = `${API_BASE}/brands${queryString ? '?' + queryString : ''}`
-    console.log('🌐 Final URL constructed:', url)
+    devApiLog('Final URL constructed', url)
     
-    console.log('⏳ Starting fetch request...')
     const res = await fetchWithRetry(url)
-    console.log('📡 Fetch response:', {
+    devApiLog('Fetch response', {
       status: res.status,
       statusText: res.statusText,
-      ok: res.ok,
-      url: res.url,
-      headers: Object.fromEntries(res.headers.entries())
+      ok: res.ok
     })
     
     if (!res.ok) {
-      console.error('❌ Fetch failed:', {
+      devError('Fetch failed:', {
         status: res.status,
         statusText: res.statusText,
         url: res.url
@@ -173,20 +172,17 @@ export async function fetchBrands(query?: string, limit: number = 50): Promise<B
       throw new Error(`Failed to fetch brands: ${res.status} ${res.statusText}`)
     }
     
-    console.log('✅ Fetch successful, parsing JSON...')
     const data = await res.json()
-    console.log('📊 Brands response data:', {
+    devApiLog('Brands response data', {
       brandsCount: data.brands?.length || 0,
       total: data.total,
-      query: data.query,
-      sampleBrands: data.brands?.slice(0, 3) || []
+      query: data.query
     })
     
     return data
   } catch (error) {
-    console.error('💥 fetchBrands error:', {
+    devError('fetchBrands error:', {
       error: error.message,
-      stack: error.stack,
       API_BASE,
       query,
       limit

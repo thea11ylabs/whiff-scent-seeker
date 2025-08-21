@@ -316,6 +316,7 @@ def recommend(req: RecommendRequest):
             # Fallback if 'sex' column doesn't exist
             filtered_df = df
         
+        # Owned perfumes are automatically excluded by the recommender engine
         results = recommend_with_weighted_signals(
             preferred_notes=req.preferred_notes,
             preferred_accords=req.preferred_accords,
@@ -324,8 +325,7 @@ def recommend(req: RecommendRequest):
             mapping=_data["mapping"],
             top_n=req.top_n * 2,
             commonality_preference_1_to_5=req.commonality,
-            owned_perfumes=req.owned_perfumes,
-            # Owned perfumes are automatically excluded by the recommender engine
+            owned_perfumes=req.owned_perfumes
         )
         
         # Add longevity and filter if needed

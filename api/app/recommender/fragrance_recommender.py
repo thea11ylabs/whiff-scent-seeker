@@ -679,8 +679,9 @@ def recommend_with_weighted_signals(
     # Handle the case where all values are NaN
     valid_counts = counts.dropna()
     if len(valid_counts) > 0:
-        c_min = float(valid_counts.min())
-        c_max = float(valid_counts.max())
+        # Use robust percentiles instead of min/max to avoid outliers
+        c_min = float(valid_counts.quantile(0.10, interpolation='nearest'))
+        c_max = float(valid_counts.quantile(0.90, interpolation='nearest'))
     else:
         # Fallback when no valid ratings are found
         c_min = 0.0

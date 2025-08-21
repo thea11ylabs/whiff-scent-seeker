@@ -11,6 +11,7 @@ import {
   Search,
 } from "lucide-react";
 import { fetchOptions, fetchRecommend } from "@/lib/api";
+import { devLog } from "@/lib/utils/logger";
 import type { Gender, RecommendItem } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import {
@@ -214,18 +215,18 @@ export default function StepFiltersForm({
       });
 
       if (dontKnowAccords && ownedPerfumes.length > 0) {
-        console.log(
+        devLog(
           '📝 Using "don\'t know accords" mode with familiar scents:',
           selectedAccords
         );
-        console.log(
+        devLog(
           "🏠 Owned perfumes (will be auto-excluded):",
           ownedPerfumes
         );
       } else {
-        console.log("📝 Using standard criteria-based search");
-        console.log("🎯 Selected accords:", selectedAccords);
-        console.log("🌿 Selected notes:", selectedNotes);
+        devLog("📝 Using standard criteria-based search");
+        devLog("🎯 Selected accords:", selectedAccords);
+        devLog("🌿 Selected notes:", selectedNotes);
       }
 
       // Wait for both API and minimum loading time
@@ -334,7 +335,7 @@ export default function StepFiltersForm({
     return (
       <div className="space-y-8">
         {/* Sticky Header with Update Preferences Button */}
-        <Card className="static top-20 z-40 bg-white border-0 shadow-sm rounded-2xl">
+        <Card className="static z-40 bg-white border-0 shadow-sm rounded-2xl">
           <CardHeader className="text-center pb-4">
             <CardTitle className="text-2xl font-medium text-gray-900">
               Your Perfect Matches

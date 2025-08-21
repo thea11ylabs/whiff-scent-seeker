@@ -3,11 +3,21 @@ import json
 import os
 import pandas as pd
 import random
+import re
 from urllib.parse import urlparse, parse_qs
 import sys
+import logging
 
 # Add project root to path for imports
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+# Setup logging
+try:
+    from utils.logger import setup_logger
+    logger = setup_logger("recommend")
+except ImportError:
+    logging.basicConfig(level=logging.WARNING if os.getenv("VERCEL_ENV") == "production" else logging.DEBUG)
+    logger = logging.getLogger("recommend")
 
 # Import the REAL recommendation engine from main API
 try:
@@ -47,7 +57,7 @@ def load_csv_data():
         _data_cache["loaded"] = True
         
     except Exception as e:
-        print(f"Error loading CSV data: {e}")
+        logger.error(f"Error loading CSV data: {e}")
         raise Exception(f"CSV data loading failed: {e}")
 
 def simple_recommend(df, preferred_accords=None, preferred_notes=None, owned_perfumes=None, exclude_perfumes=None, top_n=10):
@@ -129,6 +139,7 @@ def simple_recommend(df, preferred_accords=None, preferred_notes=None, owned_per
             "top_notes": str(row.get('top_notes', '')),
             "middle_notes": str(row.get('middle_notes', '')),
             "base_notes": str(row.get('base_notes', '')),
+            #TODO: remove random value added to total rating to avoid 0 ratings
             "total_rating": str(row.get('total_rating', '7.0')),
             "score_total": score,
             "user_rating": user_rating,
@@ -149,6 +160,17 @@ def simple_recommend(df, preferred_accords=None, preferred_notes=None, owned_per
     return results[:top_n]
 
 class handler(BaseHTTPRequestHandler):
+    def _set_cors_headers(self):
+        """Set consistent CORS headers for all responses"""
+        origin = self.headers.get('Origin')
+        try:
+            from utils.cors import set_cors_headers
+            set_cors_headers(self, origin)
+        except ImportError:
+            # Fallback to basic CORS if utils not available
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type')
     def do_POST(self):
         # Load data if needed
         load_csv_data()
@@ -201,10 +223,16 @@ class handler(BaseHTTPRequestHandler):
                 # Owned perfumes are automatically excluded by the engine
             )
             
-            # Add longevity filtering - EXACT same as main.py
+            # Add longevity filtering with regex-based checks to avoid false positives
             for r in results:
                 name = r.get("name", "").lower()
-                r["longevity"] = 1 if "edt" in name or "toilette" in name else 3 if "parfum" in name or "extrait" in name else 2
+                # Use regex with word boundaries to avoid false positives like "Edition" matching "edt"
+                if re.search(r'\bedt\b|toilette', name):
+                    r["longevity"] = 1
+                elif re.search(r'\bparfum\b|\bextrait\b', name):
+                    r["longevity"] = 3
+                else:
+                    r["longevity"] = 2
             
             if longevity != "any":
                 target = {"edt": 1, "edp": 2, "extrait": 3}[longevity]
@@ -280,17 +308,16 @@ class handler(BaseHTTPRequestHandler):
             
             self.send_response(200)
             self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-            self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+            self._set_cors_headers()
             self.end_headers()
             
             self.wfile.write(json.dumps(response).encode())
             
         except Exception as e:
+            logger.error(f"Recommendation failed: {str(e)}")
             self.send_response(500)
             self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
+            self._set_cors_headers()
             self.end_headers()
             
             error_response = {
@@ -305,7 +332,7 @@ class handler(BaseHTTPRequestHandler):
         # For testing purposes, allow GET requests
         self.send_response(200)
         self.send_header('Content-type', 'application/json')
-        self.send_header('Access-Control-Allow-Origin', '*')
+        self._set_cors_headers()
         self.end_headers()
         
         response = {
@@ -322,7 +349,5 @@ class handler(BaseHTTPRequestHandler):
     
     def do_OPTIONS(self):
         self.send_response(200)
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self._set_cors_headers()
         self.end_headers()

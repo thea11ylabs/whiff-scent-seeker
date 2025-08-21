@@ -115,7 +115,13 @@ export const QuizResults = ({
         preferred_notes: selectedNotes,
         dry_down_notes: dryDownNotes,
         commonality,
-        longevity: longevity as "any" | "edt" | "edp" | "extrait",
+        longevity: longevity === "edp"
+          ? "edp"
+          : longevity === "edt"
+          ? "edt"
+          : longevity === "parfum"
+          ? "extrait"
+          : "any",
         top_n: 5,
         price_range: maxPrice,
         owned_perfumes: ownedPerfumes, // Automatically excluded by backend
