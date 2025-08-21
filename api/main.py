@@ -48,8 +48,7 @@ class RecommendRequest(BaseModel):
     top_n: int = Field(default=5, ge=1, le=20)
     # Optional fields for enhanced filtering
     specific_perfume: Optional[str] = None
-    owned_perfumes: List[str] = Field(default_factory=list)
-    exclude_perfumes: List[str] = Field(default_factory=list)
+    owned_perfumes: List[str] = Field(default_factory=list, description="Perfumes user owns (automatically excluded from results)")
     price_range: Optional[Literal["budget", "mid-range", "luxury"]] = None
 
 
@@ -65,7 +64,7 @@ class RecommendItem(BaseModel):
     score_total: float
     score_accord: Optional[float] = None
     score_notes: Optional[float] = None
-    rating_score: float = 0.0  # The actual numeric rating (e.g., 6.8)
+    user_rating: float = 0.0  # The actual numeric user rating (e.g., 6.8)
     w_comm: float
     w_long: Optional[float] = None
     longevity: Optional[int] = None  # 1=EDT, 2=EDP, 3=Parfum/Extrait
@@ -326,7 +325,7 @@ def recommend(req: RecommendRequest):
             top_n=req.top_n * 2,
             commonality_preference_1_to_5=req.commonality,
             owned_perfumes=req.owned_perfumes,
-            exclude_perfumes=req.exclude_perfumes,
+            # Owned perfumes are automatically excluded by the recommender engine
         )
         
         # Add longevity and filter if needed

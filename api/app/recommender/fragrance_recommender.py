@@ -603,7 +603,6 @@ def recommend_with_weighted_signals(
     commonality_preference_1_to_5: int = 3,
     fuzzy_threshold: int = 85,
     owned_perfumes: list[str] | None = None,
-    exclude_perfumes: list[str] | None = None,
 ):
     """Rank fragrances using your weighted formula with fuzzy matching.
 
@@ -698,10 +697,10 @@ def recommend_with_weighted_signals(
 
     results = []
     
-    # Create a set of perfumes to exclude
+    # Create a set of perfumes to exclude (automatically exclude owned perfumes)
     excluded_perfumes = set()
-    if exclude_perfumes:
-        excluded_perfumes = {name.lower() for name in exclude_perfumes}
+    if owned_perfumes:
+        excluded_perfumes = {name.lower() for name in owned_perfumes}
 
     # ---------- Accord evidence helpers ----------
     layer_weights = {
@@ -824,8 +823,8 @@ def recommend_with_weighted_signals(
             + weights["comm"] * w_comm
         )
         
-        # Add the actual rating score to the results
-        rating_score = _parse_ratings_score(row.get("total_rating"))
+        # Add the actual user rating to the results
+        user_rating = _parse_ratings_score(row.get("total_rating"))
 
         # Handle NaN values for notes fields
         top_notes = row.get("top_notes")
@@ -859,7 +858,7 @@ def recommend_with_weighted_signals(
                 "score_total": round(s_total, 6),
                 "score_accord": round(s_accord, 6),
                 "score_notes": round(s_notes, 6),
-                "rating_score": rating_score,  # Add the parsed rating score
+                "user_rating": user_rating,  # Add the parsed user rating
                 "w_comm": round(w_comm, 6),
                 "per_accord_scores": per_accord_scores,
                 "longevity": _get_longevity_score(row),

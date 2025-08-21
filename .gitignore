@@ -25,3 +25,10 @@ dist-ssr
 .env*
 .vercel
 Whiff/
+*.csv
+
+# Analysis files
+unmatched_notes_all.txt
+unmatched_notes_men.txt
+unmatched_notes_women.txt
+WHIFF FRAGRANCE RECOMMENDER MODEL (2).pdf

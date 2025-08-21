@@ -13,6 +13,37 @@ import {
 } from "@/components/ui/card";
 import type { RecommendItem, Gender } from "@/lib/api";
 import { fetchRecommend } from "@/lib/api";
+import { formatUserRatingAsStars } from "@/lib/utils/rating";
+import { NotesAccordion } from "@/components/ui/notes-accordion";
+
+const MagentaStarRating = ({
+  rating,
+  maxRating = 10,
+}: {
+  rating: number | undefined;
+  maxRating?: number;
+}) => {
+  if (!rating || rating <= 0) {
+    return <span className="text-gray-500 text-xs">No rating</span>;
+  }
+
+  const normalizedRating = (rating / maxRating) * 5;
+  const fullStars = Math.floor(normalizedRating);
+  const hasHalfStar = normalizedRating - fullStars >= 0.5;
+
+  let starCount = fullStars;
+  if (hasHalfStar && fullStars < 5) {
+    starCount += 1;
+  }
+
+  return (
+    <div className="flex items-center">
+      {[...Array(starCount)].map((_, i) => (
+        <Star key={i} className="h-4 w-4 text-fuchsia-500 fill-fuchsia-500" />
+      ))}
+    </div>
+  );
+};
 
 interface QuizResultsProps {
   results: RecommendItem[];
@@ -84,13 +115,10 @@ export const QuizResults = ({
         preferred_notes: selectedNotes,
         dry_down_notes: dryDownNotes,
         commonality,
-        longevity,
+        longevity: longevity as "any" | "edt" | "edp" | "extrait",
         top_n: 5,
         price_range: maxPrice,
-        ...(ownedPerfumes.length > 0 && {
-          owned_perfumes: ownedPerfumes,
-          exclude_perfumes: ownedPerfumes,
-        }),
+        owned_perfumes: ownedPerfumes, // Automatically excluded by backend
       });
 
       setFilteredResults(res.results);
@@ -111,7 +139,7 @@ export const QuizResults = ({
     <div className="space-y-6">
       {/* Sticky Price Filter Section */}
       {gender && onResultsUpdate && (
-        <div className="sticky md:static top-64 z-30 bg-white/80 backdrop-blur-md border border-white/20 rounded-xl shadow-lg mb-6 before:absolute before:inset-0 before:bg-gradient-to-r before:from-white/10 before:to-white/5 before:rounded-xl before:pointer-events-none">
+        <div className="sticky md:static top-16 z-30 bg-white/80 backdrop-blur-md border border-white/20 rounded-xl shadow-lg mb-6 before:absolute before:inset-0 before:bg-gradient-to-r before:from-white/10 before:to-white/5 before:rounded-xl before:pointer-events-none">
           <CardContent className="p-4 relative">
             <div className="flex items-center gap-2 mb-3">
               <Filter className="h-4 w-4 text-gray-600" />
@@ -177,7 +205,7 @@ export const QuizResults = ({
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
-                      <CardTitle className="text-lg font-semibold text-black line-clamp-2">
+                      <CardTitle className="text-lg font-semibold text-black line-clamp-2 flex justify-between">
                         {result.link ? (
                           <a
                             href={result.link}
@@ -190,6 +218,26 @@ export const QuizResults = ({
                         ) : (
                           result.name
                         )}
+                        <span className="relative group inline-block">
+                          <Badge
+                            variant="outline"
+                            className="text-xs font-medium cursor-help"
+                          >
+                            {result.longevity === 1
+                              ? "EDT"
+                              : result.longevity === 3
+                              ? "Parfum"
+                              : "EDP"}
+                          </Badge>
+                          <span className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-64 z-50 invisible group-hover:visible px-3 py-2 rounded-md bg-black text-white text-xs whitespace-normal shadow-lg transition-all duration-200 opacity-0 group-hover:opacity-90">
+                            {result.longevity === 1
+                              ? "Eau de Toilette (EDT): Lighter, fresh, typically 4-6 hours longevity"
+                              : result.longevity === 3
+                              ? "Parfum: Most concentrated, longest lasting (8+ hours)"
+                              : "Eau de Parfum (EDP): Richer, longer lasting (6-8 hours)"}
+                            <span className="absolute h-2 w-2 bg-black transform rotate-45 left-1/2 -translate-x-1/2 -bottom-1"></span>
+                          </span>
+                        </span>
                       </CardTitle>
                       <CardDescription className="text-gray-600 font-medium">
                         {result.brand}
@@ -198,53 +246,72 @@ export const QuizResults = ({
                   </div>
                 </CardHeader>
 
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-4">
+                  {/* Main Accords as elegant tags */}
                   {result.main_accords && (
-                    <div>
-                      <Label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-                        Main Accords
-                      </Label>
-                      <p className="text-sm text-gray-700">
-                        {result.main_accords}
-                      </p>
+                    <div className="flex flex-wrap gap-1.5 justify-start">
+                      {result.main_accords
+                        .split(",")
+                        .slice(0, 4)
+                        .map((accord, i) => (
+                          <span
+                            key={i}
+                            className="px-2 py-1 text-xs bg-whiff-lime/10 text-gray-700 rounded-full border border-whiff-lime/20 font-medium"
+                          >
+                            {accord.trim()}
+                          </span>
+                        ))}
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="bg-gray-50 rounded p-2">
-                      <Label className="text-gray-500">Accord Score</Label>
-                      <p className="font-semibold text-gray-700">
-                        {result.score_accord.toFixed(2)}
-                      </p>
-                    </div>
-                    <div className="bg-gray-50 rounded p-2">
-                      <Label className="text-gray-500">Notes Score</Label>
-                      <p className="font-semibold text-gray-700">
-                        {result.score_notes.toFixed(2)}
-                      </p>
-                    </div>
-                  </div>
+                  {/* Notes displayed in collapsible accordion */}
+                  <NotesAccordion
+                    topNotes={result.top_notes}
+                    middleNotes={result.middle_notes}
+                    baseNotes={result.base_notes}
+                  />
 
-                  <div className="flex items-center justify-between pt-2 mb-3">
-                    <Badge variant="outline" className="text-xs">
-                      <TrendingUp className="h-3 w-3 mr-1" />
-                      {getCommonalityLabel(Math.round(result.w_comm))}
-                    </Badge>
-                    <Badge variant="outline" className="text-xs">
-                      <Clock className="h-3 w-3 mr-1" />
-                      {result.longevity === 1
-                        ? "EDT"
-                        : result.longevity === 3
-                        ? "Parfum"
-                        : "EDP"}
-                    </Badge>
+                  {/* Scoring Section - Restored */}
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    {result.score_accord && (
+                      <div className="bg-gray-50 rounded p-2">
+                        <Label className="text-gray-500">Accord Score</Label>
+                        <p className="font-semibold text-gray-700">
+                          {result.score_accord.toFixed(2)}
+                        </p>
+                      </div>
+                    )}
+                    {result.score_notes && (
+                      <div className="bg-gray-50 rounded p-2">
+                        <Label className="text-gray-500">Notes Score</Label>
+                        <p className="font-semibold text-gray-700">
+                          {result.score_notes.toFixed(2)}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    {result.score_total && (
+                      <div className="bg-gray-50 rounded p-2">
+                        <Label className="text-gray-500">Total Score</Label>
+                        <p className="font-semibold text-gray-700">
+                          {result.score_total.toFixed(2)}
+                        </p>
+                      </div>
+                    )}
+                    {result.user_rating && (
+                      <div className="bg-gray-50 rounded p-2">
+                        <Label className="text-gray-500">User Rating</Label>
+                        <MagentaStarRating rating={result.user_rating} />
+                      </div>
+                    )}
                   </div>
 
                   {/* Buy from FragranceNet Button */}
                   {result.link && (
                     <Button
                       asChild
-                      className="w-full bg-whiff-lime text-black hover:bg-whiff-lime/90 font-medium"
+                      className="w-full bg-whiff-lime text-black hover:bg-whiff-lime/90 font-medium mt-4"
                       size="sm"
                     >
                       <a

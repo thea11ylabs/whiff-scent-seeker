@@ -199,34 +199,33 @@ export default function StepFiltersForm({
       const startTime = Date.now();
       const minLoadingTime = 1500;
 
-      let apiPromise;
-      // If using "I don't know accords" mode with owned perfumes
+      // Always send selected accords and notes, regardless of mode
+      // In "don't know accords" mode, selectedAccords contains the familiar scents the user picked
+      const apiPromise = fetchRecommend({
+        gender,
+        preferred_accords: selectedAccords, // Send familiar scents as accords
+        preferred_notes: selectedNotes, // Send any selected notes
+        dry_down_notes: dryDownNotes,
+        commonality,
+        longevity:
+          longevity === 1 ? "edt" : longevity === 2 ? "edp" : "extrait",
+        top_n: 5,
+        owned_perfumes: ownedPerfumes, // Also send owned perfumes (auto-excluded from results)
+      });
+
       if (dontKnowAccords && ownedPerfumes.length > 0) {
-        apiPromise = fetchRecommend({
-          gender,
-          preferred_accords: [],
-          preferred_notes: [],
-          dry_down_notes: [],
-          commonality,
-          longevity:
-            longevity === 1 ? "edt" : longevity === 2 ? "edp" : "extrait",
-          top_n: 5,
-          owned_perfumes: ownedPerfumes, // Send owned perfumes to backend
-          exclude_perfumes: ownedPerfumes, // Exclude these from recommendations
-        });
-      }
-      // Standard criteria-based search
-      else {
-        apiPromise = fetchRecommend({
-          gender,
-          preferred_accords: selectedAccords,
-          preferred_notes: selectedNotes,
-          dry_down_notes: dryDownNotes,
-          commonality,
-          longevity:
-            longevity === 1 ? "edt" : longevity === 2 ? "edp" : "extrait",
-          top_n: 5,
-        });
+        console.log(
+          '📝 Using "don\'t know accords" mode with familiar scents:',
+          selectedAccords
+        );
+        console.log(
+          "🏠 Owned perfumes (will be auto-excluded):",
+          ownedPerfumes
+        );
+      } else {
+        console.log("📝 Using standard criteria-based search");
+        console.log("🎯 Selected accords:", selectedAccords);
+        console.log("🌿 Selected notes:", selectedNotes);
       }
 
       // Wait for both API and minimum loading time
@@ -335,7 +334,7 @@ export default function StepFiltersForm({
     return (
       <div className="space-y-8">
         {/* Sticky Header with Update Preferences Button */}
-        <Card className="sticky md:static top-20 z-40 bg-white border-0 shadow-sm rounded-2xl">
+        <Card className="static top-20 z-40 bg-white border-0 shadow-sm rounded-2xl">
           <CardHeader className="text-center pb-4">
             <CardTitle className="text-2xl font-medium text-gray-900">
               Your Perfect Matches

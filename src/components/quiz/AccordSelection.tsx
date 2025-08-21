@@ -116,7 +116,6 @@ export const AccordSelection = ({
   return (
     <div className="space-y-4">
       <div className="flex items-center space-x-2">
-        <Sparkles className="h-5 w-5 text-whiff-lime" />
         <Label className="text-lg font-semibold text-black">
           Fragrance Accords
         </Label>

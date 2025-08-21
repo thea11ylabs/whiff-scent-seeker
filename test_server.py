@@ -283,7 +283,6 @@ class TestRequestHandler(BaseHTTPRequestHandler):
             commonality = request_data.get('commonality', 3)
             longevity = request_data.get('longevity', 'any')
             owned_perfumes = request_data.get('owned_perfumes', [])
-            exclude_perfumes = request_data.get('exclude_perfumes', [])
             top_n = min(request_data.get('top_n', 10), 20)
             
             if gender not in ['women', 'men']:
@@ -317,7 +316,7 @@ class TestRequestHandler(BaseHTTPRequestHandler):
                 top_n=top_n * 2,
                 commonality_preference_1_to_5=commonality,
                 owned_perfumes=owned_perfumes,
-                exclude_perfumes=exclude_perfumes,
+                # Owned perfumes are automatically excluded by the engine
             )
             
             # Add longevity filtering
@@ -377,7 +376,7 @@ class TestRequestHandler(BaseHTTPRequestHandler):
                     "score_total": r.get("score_total", 0.0),
                     "score_accord": r.get("score_accord"),
                     "score_notes": r.get("score_notes"),
-                    "rating_score": r.get("rating_score", 0.0),
+                    "user_rating": r.get("user_rating", 0.0),
                     "w_comm": r.get("w_comm", 0.0),
                     "w_long": r.get("w_long"),
                     "longevity": r.get("longevity"),

@@ -114,12 +114,12 @@ def simple_recommend(df, preferred_accords=None, preferred_notes=None, owned_per
         score += random.uniform(0, 0.2)
         
         # Parse rating if available
-        rating_score = 7.0  # Default rating
+        user_rating = 7.0  # Default rating
         if 'total_rating' in row and row['total_rating']:
             try:
-                rating_score = float(str(row['total_rating']).replace(',', '.'))
+                user_rating = float(str(row['total_rating']).replace(',', '.'))
             except:
-                rating_score = 7.0
+                user_rating = 7.0
         
         result = {
             "name": str(row.get('name', '')),
@@ -131,7 +131,7 @@ def simple_recommend(df, preferred_accords=None, preferred_notes=None, owned_per
             "base_notes": str(row.get('base_notes', '')),
             "total_rating": str(row.get('total_rating', '7.0')),
             "score_total": score,
-            "rating_score": rating_score,
+            "user_rating": user_rating,
             "w_comm": random.uniform(0.5, 1.0),
             "link": str(row.get('link', ''))
         }
@@ -177,7 +177,6 @@ class handler(BaseHTTPRequestHandler):
             commonality = request_data.get('commonality', 3)
             longevity = request_data.get('longevity', 'any')
             owned_perfumes = request_data.get('owned_perfumes', [])
-            exclude_perfumes = request_data.get('exclude_perfumes', [])
             
             # EXACT validation from main.py
             if not (preferred_accords or preferred_notes or owned_perfumes):
@@ -199,7 +198,7 @@ class handler(BaseHTTPRequestHandler):
                 top_n=top_n * 2,
                 commonality_preference_1_to_5=commonality,
                 owned_perfumes=owned_perfumes,
-                exclude_perfumes=exclude_perfumes,
+                # Owned perfumes are automatically excluded by the engine
             )
             
             # Add longevity filtering - EXACT same as main.py
@@ -266,7 +265,7 @@ class handler(BaseHTTPRequestHandler):
                     "score_total": r.get("score_total", 0.0),
                     "score_accord": r.get("score_accord"),
                     "score_notes": r.get("score_notes"),
-                    "rating_score": r.get("rating_score", 0.0),
+                    "user_rating": r.get("user_rating", 0.0),
                     "w_comm": r.get("w_comm", 0.0),
                     "w_long": r.get("w_long"),
                     "longevity": r.get("longevity"),
