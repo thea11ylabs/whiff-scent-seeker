@@ -2,7 +2,7 @@ import { HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
+import { motion } from "framer-motion";
 import type { Gender } from "@/lib/api";
 
 type ProblemType = "indecisive" | "skin-chemistry" | "sensitive";
@@ -14,6 +14,8 @@ interface ProblemLongevityGenderSelectorProps {
   onLongevityChange: (longevity: number) => void;
   gender: Gender;
   onGenderChange: (gender: Gender) => void;
+  priceRange: number;
+  onPriceRangeChange: (priceRange: number) => void;
 }
 
 export const ProblemLongevityGenderSelector = ({
@@ -23,11 +25,9 @@ export const ProblemLongevityGenderSelector = ({
   onLongevityChange,
   gender,
   onGenderChange,
+  priceRange,
+  onPriceRangeChange,
 }: ProblemLongevityGenderSelectorProps) => {
-  const handleSliderChange = (values: number[]) => {
-    const sliderValue = values[0];
-    onLongevityChange(sliderValue);
-  };
 
   const problemOptions = [
     {
@@ -44,6 +44,21 @@ export const ProblemLongevityGenderSelector = ({
       value: "sensitive" as const,
       label: "I am sensitive to ingredients/strong scents",
     },
+  ];
+
+  const longevityOptions = [
+    { value: 1, label: "Light & Fresh", description: "2-4 hours (EDT)" },
+    { value: 2, label: "Moderate", description: "4-8 hours (EDP)" },
+    { value: 3, label: "Long Lasting", description: "8+ hours (Parfum)" },
+  ];
+
+  const priceOptions = [
+    { value: 1, label: "All Prices", description: "Any budget", range: { low: 0, high: -1 } },
+    { value: 2, label: "Under $25", description: "Budget friendly", range: { low: 0, high: 25 } },
+    { value: 3, label: "$25 - $50", description: "Affordable range", range: { low: 25, high: 50 } },
+    { value: 4, label: "$50 - $100", description: "Mid range", range: { low: 50, high: 100 } },
+    { value: 5, label: "$100 - $200", description: "Premium range", range: { low: 100, high: 200 } },
+    { value: 6, label: "$200+", description: "Luxury tier", range: { low: 200, high: -1 } },
   ];
 
   const genderOptions = [
@@ -104,52 +119,73 @@ export const ProblemLongevityGenderSelector = ({
         </div>
       </div>
 
-      {/* Longevity Preference */}
-      <div className="space-y-4 min-w-[300px]">
+      {/* Price Range Preference */}
+      <div className="space-y-4">
         <Label className="text-lg font-medium text-gray-900">
-          How would you rank your preferred longevity?
+          What's your budget for a fragrance?
         </Label>
-        <div>
-          <Slider
-            value={[longevity]}
-            onValueChange={handleSliderChange}
-            min={1}
-            max={3}
-            step={1}
-            aria-label="Longevity preference slider"
-          />
-          <span
-            className="mt-4 flex w-full items-center justify-between gap-1 text-xs font-medium text-muted-foreground"
-            aria-hidden="true"
-          >
-            <span
-              className={
-                longevity === 1
-                  ? "text-whiff-magenta font-semibold"
-                  : ""
-              }
-            >
-              Not that long
-            </span>
-            <span
-              className={
-                longevity === 2
-                  ? "text-whiff-magenta font-semibold"
-                  : ""
-              }
-            >
-              Moderate
-            </span>
-            <span
-              className={
-                longevity === 3
-                  ? "text-whiff-magenta font-semibold"
-                  : ""
-              }
-            >
-              Very long
-            </span>
-          </span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {priceOptions.map((option) => {
+            const isSelected = priceRange === option.value;
+            return (
+              <motion.div
+                key={option.value}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Button
+                  variant={isSelected ? "default" : "outline"}
+                  onClick={() => onPriceRangeChange(option.value)}
+                  className={`w-full h-auto p-4 flex flex-col items-start text-left transition-all ${
+                    isSelected
+                      ? "bg-whiff-lime text-black hover:bg-whiff-lime/90 border-whiff-lime shadow-md"
+                      : "hover:border-whiff-lime/50 hover:bg-whiff-lime/5"
+                  }`}
+                >
+                  <div className="font-semibold text-sm">{option.label}</div>
+                  <div className="text-xs opacity-70 mt-1 font-normal">
+                    {option.description}
+                  </div>
+                </Button>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Longevity Preference */}
+      <div className="space-y-4">
+        <Label className="text-lg font-medium text-gray-900">
+          How long would you like your fragrance to last?
+        </Label>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {longevityOptions.map((option) => {
+            const isSelected = longevity === option.value;
+            return (
+              <motion.div
+                key={option.value}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Button
+                  variant={isSelected ? "default" : "outline"}
+                  onClick={() => onLongevityChange(option.value)}
+                  className={`w-full h-auto p-4 flex flex-col items-start text-left transition-all ${
+                    isSelected
+                      ? "bg-whiff-lime text-black hover:bg-whiff-lime/90 border-whiff-lime shadow-md"
+                      : "hover:border-whiff-lime/50 hover:bg-whiff-lime/5"
+                  }`}
+                >
+                  <div className="font-semibold text-sm">{option.label}</div>
+                  <div className="text-xs opacity-70 mt-1 font-normal">
+                    {option.description}
+                  </div>
+                </Button>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
 

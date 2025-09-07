@@ -115,14 +115,14 @@ export const AccordSelection = ({
 }: AccordSelectionProps) => {
   return (
     <div className="space-y-4">
-      <div className="flex items-center space-x-2">
+      <div className="flex space-x-2">
         <Label className="text-lg font-semibold text-black">
           Fragrance Accords
         </Label>
       </div>
 
       {/* "I don't know accords" checkbox - moved before accord selection */}
-      <div className="flex items-center mb-6 p-4 rounded-lg">
+      <div className="flex mb-6 p-4 rounded-lg">
         <div className="flex items-center h-5">
           <input
             id="dont-know-accords"
@@ -245,14 +245,14 @@ export const AccordSelection = ({
 
       {/* Brand-first perfume search when "don't know" is checked - hide when using split layout */}
       {dontKnowAccords && !hideScalablePerfumeSearch && (
-        <div className="space-y-60 rounded-lg">
-          <div className="my-4">
-            <h3 className="text-sm font-medium text-gray-700 mb-2">
+        <div className="space-y-8 rounded-lg">
+          <div className="my-8">
+            <h2 className="text-xl font-medium text-gray-700 mb-2">
               Tell us about perfumes you already own:
-            </h3>
+            </h2>
             <p className="text-xs text-gray-600">
-              This helps us understand your preferences better than selecting
-              fragrance families.
+              This helps us understand your preferences better. We'd not
+              recommend perfumes you add here.
             </p>
           </div>
           <ScalablePerfumeSearch

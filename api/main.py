@@ -9,6 +9,9 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+# Import shared models
+from models.api_models import PriceRange
+
 # Import project utilities
 try:
     from app.recommender.fragrance_recommender import (
@@ -49,7 +52,7 @@ class RecommendRequest(BaseModel):
     # Optional fields for enhanced filtering
     specific_perfume: Optional[str] = None
     owned_perfumes: List[str] = Field(default_factory=list, description="Perfumes user owns (automatically excluded from results)")
-    price_range: Optional[Literal["budget", "mid-range", "luxury"]] = None
+    price_range: Optional[PriceRange] = None
 
 
 class RecommendItem(BaseModel):
@@ -328,14 +331,7 @@ def recommend(req: RecommendRequest):
             owned_perfumes=req.owned_perfumes
         )
         
-        # Add longevity and filter if needed
-        for r in results:
-            name = r.get("name", "").lower()
-            r["longevity"] = 1 if "edt" in name or "toilette" in name else 3 if "parfum" in name or "extrait" in name else 2
-        
-        if req.longevity != "any":
-            target = {"edt": 1, "edp": 2, "extrait": 3}[req.longevity]
-            results = [r for r in results if r["longevity"] == target]
+        # No longevity processing in backend - let frontend handle it
         
         # Remove duplicates and add proper links from dataset
         seen = set()

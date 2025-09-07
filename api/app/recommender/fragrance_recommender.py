@@ -584,6 +584,28 @@ def _map_commonality_peak(
     return c_min + t * (c_max - c_min)
 
 
+def _map_commonality_peak_index(
+    commonality_preference_1_to_5: int, index_min: float, index_max: float
+) -> float:
+    """Map commonality preference to DataFrame index position for popularity-based weighting.
+    
+    Args:
+        commonality_preference_1_to_5: User preference from 1 (niche) to 5 (popular)
+        index_min: Minimum index (usually 0)
+        index_max: Maximum index (usually len(df) - 1)
+        
+    Returns:
+        Target index position for Gaussian centering
+        - preference 1 (niche) -> center toward higher indices
+        - preference 5 (popular) -> center toward lower indices
+    """
+    pref = max(1, min(5, int(commonality_preference_1_to_5)))
+    # Invert the mapping: 1->high index, 5->low index
+    # linear map 1..5 → [index_max, index_min]
+    t = (pref - 1) / 4.0
+    return index_max - t * (index_max - index_min)
+
+
 def _gaussian_commonality_weight(c_p: float, m_target: float, sigma: float) -> float:
     if np.isnan(c_p):
         return 0.0
@@ -616,12 +638,18 @@ def recommend_with_weighted_signals(
     if weights is None:
         weights = {"accord": 0.6, "notes": 0.2, "comm": 0.2}
 
+    # Early return if no meaningful preferences provided
+    # (no notes, no accords, no owned perfumes to extract from)
+    if (not preferred_notes and not preferred_accords and not owned_perfumes):
+        return []
+    
     # Prepare spaces
     all_notes = extract_all_notes(df)
     all_accords = sorted(list(mapping.keys()))
     
-    # Process owned perfumes if provided (alternative to explicit notes/accords)
-    if owned_perfumes and (not preferred_notes or not preferred_accords):
+    # Process owned perfumes if provided (alternative to explicit notes only)
+    # Note: owned perfumes extraction only extracts notes, not accords
+    if owned_perfumes and not preferred_notes:
         extracted_data = extract_notes_from_perfumes(owned_perfumes, df)
         
         # If no explicit notes were provided, use extracted ones
@@ -635,14 +663,13 @@ def recommend_with_weighted_signals(
             # Use up to 10 notes for recommendation
             preferred_notes = all_extracted_notes[:10]
             
-        # If no explicit accords were provided, use extracted ones
-        if not preferred_accords:
-            # Use up to 5 accords for recommendation
-            preferred_accords = extracted_data["main_accords"][:5]
-            
         # If no dry_down_notes were specified, use the extracted base notes
         if not dry_down_notes:
             dry_down_notes = extracted_data["base_notes"][:3]
+    
+    # Final check: after processing owned perfumes, if still no preferences, return empty
+    if (not preferred_notes and not preferred_accords):
+        return []
 
     # Build pseudo vectors
     # Ensure dry_down_notes is limited to 3 notes maximum
@@ -661,39 +688,18 @@ def recommend_with_weighted_signals(
         pseudo_fragrance, mapping, all_accords, fuzzy_threshold=fuzzy_threshold
     ).reshape(1, -1)
 
-    # Precompute usage counts for commonality - need to define this function
-    def _parse_ratings_count(total_rating_value: str) -> float:
-        """Extract ratings count from strings like '7.6 (449 Ratings)'. Returns NaN if missing."""
-        if not isinstance(total_rating_value, str):
-            return float("nan")
-        match = re.search(r"\\((\\d+)\\s+Ratings\\)", total_rating_value)
-        if match:
-            try:
-                return float(match.group(1))
-            except Exception:
-                return float("nan")
-        return float("nan")
+    # Use DataFrame index for popularity-based commonality weighting
+    # Lower indices (0, 1, 2...) = more popular perfumes
+    # Higher indices = more niche perfumes
+    df_length = len(df)
+    index_min = 0.0
+    index_max = float(df_length - 1) if df_length > 1 else 1.0
     
-    counts = df["total_rating"].apply(_parse_ratings_count)
-    
-    # Handle the case where all values are NaN
-    valid_counts = counts.dropna()
-    if len(valid_counts) > 0:
-        # Use robust percentiles instead of min/max to avoid outliers
-        c_min = float(valid_counts.quantile(0.10, interpolation='nearest'))
-        c_max = float(valid_counts.quantile(0.90, interpolation='nearest'))
-    else:
-        # Fallback when no valid ratings are found
-        c_min = 0.0
-        c_max = 1000.0  # Default reasonable range
-    
-    # Ensure valid range
-    if not np.isfinite(c_min):
-        c_min = 0.0
-    if not np.isfinite(c_max) or c_max <= c_min:
-        c_max = c_min + 1000.0
-    m_target = _map_commonality_peak(commonality_preference_1_to_5, c_min, c_max)
-    sigma = (c_max - c_min) / 6.0
+    # Map commonality preference to target index position
+    # preference 1 (niche) -> center toward higher indices (more niche)
+    # preference 5 (popular) -> center toward lower indices (more popular)
+    m_target = _map_commonality_peak_index(commonality_preference_1_to_5, index_min, index_max)
+    sigma = (index_max - index_min) / 6.0
     sigma = max(sigma, 1.0)
 
     results = []
@@ -788,7 +794,7 @@ def recommend_with_weighted_signals(
         s = float(np.clip(0.5 * mean_v + 0.5 * max_v + coverage_bonus, 0.0, 1.0))
         return s, per_accord
 
-    for _, row in df.iterrows():
+    for row_index, row in df.iterrows():
         # Skip incomplete entries - filter out null values in key fields
         if pd.isna(row.get("main_accords")) or pd.isna(row.get("name")) or pd.isna(row.get("by")):
             continue
@@ -815,7 +821,9 @@ def recommend_with_weighted_signals(
         else:
             s_accord = float(cosine_similarity(pseudo_accord_vec, row_accord_vec)[0][0])
             per_accord_scores = {}
-        c_p = _parse_ratings_count(row.get("total_rating"))
+        # Use DataFrame index position as popularity indicator
+        # Lower indices = more popular, higher indices = more niche
+        c_p = float(row_index)
         w_comm = _gaussian_commonality_weight(c_p, m_target, sigma)
 
         s_total = (

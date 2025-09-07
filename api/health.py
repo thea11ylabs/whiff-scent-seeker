@@ -1,46 +1,29 @@
-from http.server import BaseHTTPRequestHandler
-import json
+import sys
 import os
+from http.server import BaseHTTPRequestHandler
+
+# Add current directory to path for serverless execution
+sys.path.insert(0, os.path.dirname(__file__))
+
 try:
-    from utils.cors import set_cors_headers
+    from utils.data_manager import get_data_manager
+    from utils.response_helpers import send_json_response
+    from models.api_models import HealthResponse
 except ImportError:
-    # Fallback if utils not available
-    def set_cors_headers(handler, origin=None):
-        handler.send_header('Access-Control-Allow-Origin', '*')
+    # Fallback for serverless
+    from .utils.data_manager import get_data_manager
+    from .utils.response_helpers import send_json_response
+    from .models.api_models import HealthResponse
+
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        # Check for CSV data availability
-        api_dir = os.path.dirname(__file__)
-        women_csv = os.path.join(api_dir, "women_sellers_with_full_details_final.csv")
-        men_csv = os.path.join(api_dir, "male_sellers_with_full_details_final.csv")
-        master_csv = os.path.join(os.path.dirname(api_dir), "fragrancenet_master_df.csv")
+        """Handle health check requests."""
+        dm = get_data_manager()
         
-        data_available = (
-            (os.path.exists(women_csv) and os.path.exists(men_csv)) or
-            os.path.exists(master_csv)
-        )
+        # Get health status from DataManager
+        health_status = dm.get_health_status()
         
-        self.send_response(200 if data_available else 500)
-        self.send_header('Content-type', 'application/json')
+        status_code = 200 if health_status["status"] == "ok" else 500
         
-        # Use hostname validation for CORS
-        origin = self.headers.get('Origin')
-        set_cors_headers(self, origin)
-        
-        self.end_headers()
-        
-        response = {
-            "status": "ok" if data_available else "error",
-            "message": f"Health check - {'CSV data available' if data_available else 'CSV data not found'}",
-            "data_loaded": data_available,
-            "mapping_loaded": data_available,
-            "csv_files_found": {
-                "women_csv": os.path.exists(women_csv),
-                "men_csv": os.path.exists(men_csv),
-                "master_csv": os.path.exists(master_csv)
-            }
-        }
-        
-        self.wfile.write(json.dumps(response).encode())
-        return
+        send_json_response(self, health_status, status_code)

@@ -17,7 +17,7 @@ export interface RecommendRequest {
   top_n: number
   specific_perfume?: string // For searching by exact perfume name
   owned_perfumes?: string[] // List of perfumes the user already owns (automatically excluded from results)
-  price_range?: number // Price range for the fragrance
+  price_range?: { low: number; high: number } // Price range bounds (-1 for unlimited high)
 }
 
 export interface RecommendItem {

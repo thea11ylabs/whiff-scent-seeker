@@ -358,31 +358,6 @@ export const ScalablePerfumeSearch: React.FC<ScalablePerfumeSearchProps> = ({
 
         <TabsContent value="brand" className="space-y-4 mt-4">
           {/* Selected Brand Display */}
-          <AnimatePresence>
-            {selectedBrand && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-                className="flex items-center gap-2 p-3 bg-whiff-lime/10 rounded-lg"
-              >
-                <span className="text-sm font-medium">Brand:</span>
-                <Badge variant="secondary" className="bg-whiff-lime/20">
-                  {selectedBrand}
-                </Badge>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleClearBrand}
-                  className="ml-auto"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </motion.div>
-            )}
-          </AnimatePresence>
 
           {/* Search Input */}
           <div className="relative">
@@ -585,6 +560,32 @@ export const ScalablePerfumeSearch: React.FC<ScalablePerfumeSearchProps> = ({
               )}
             </AnimatePresence>
           </div>
+
+          <AnimatePresence>
+            {selectedBrand && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="flex items-center gap-2 p-3 bg-whiff-lime/10 rounded-lg"
+              >
+                <span className="text-sm font-medium">Brand:</span>
+                <Badge variant="secondary" className="bg-whiff-lime/20">
+                  {selectedBrand}
+                </Badge>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleClearBrand}
+                  className="ml-auto"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </TabsContent>
 
         <TabsContent value="perfume" className="space-y-4 mt-4">

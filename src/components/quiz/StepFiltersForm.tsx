@@ -45,6 +45,7 @@ export default function StepFiltersForm({
   const [problem, setProblem] = useState<ProblemType>("indecisive");
   const [gender, setGender] = useState<Gender>("women");
   const [longevity, setLongevity] = useState<number>(2); // Default to EDP
+  const [priceRange, setPriceRange] = useState<number>(1); // Default to All Prices
   const [accords, setAccords] = useState<string[]>([]);
   const [notes, setNotes] = useState<string[]>([]);
   const [perfumeNames, setPerfumeNames] = useState<string[]>([]);
@@ -202,6 +203,20 @@ export default function StepFiltersForm({
 
       // Always send selected accords and notes, regardless of mode
       // In "don't know accords" mode, selectedAccords contains the familiar scents the user picked
+      
+      // Convert price range selection to API format
+      const getPriceRange = (priceValue: number) => {
+        switch (priceValue) {
+          case 1: return { low: 0, high: -1 }; // All Prices
+          case 2: return { low: 0, high: 25 }; // Under $25
+          case 3: return { low: 25, high: 50 }; // $25 - $50
+          case 4: return { low: 50, high: 100 }; // $50 - $100
+          case 5: return { low: 100, high: 200 }; // $100 - $200
+          case 6: return { low: 200, high: -1 }; // $200+
+          default: return { low: 0, high: -1 }; // Default to All Prices
+        }
+      };
+      
       const apiPromise = fetchRecommend({
         gender,
         preferred_accords: selectedAccords, // Send familiar scents as accords
@@ -212,6 +227,7 @@ export default function StepFiltersForm({
           longevity === 1 ? "edt" : longevity === 2 ? "edp" : "extrait",
         top_n: 5,
         owned_perfumes: ownedPerfumes, // Also send owned perfumes (auto-excluded from results)
+        price_range: getPriceRange(priceRange), // Convert to price range object
       });
 
       if (dontKnowAccords && ownedPerfumes.length > 0) {
@@ -219,10 +235,7 @@ export default function StepFiltersForm({
           '📝 Using "don\'t know accords" mode with familiar scents:',
           selectedAccords
         );
-        devLog(
-          "🏠 Owned perfumes (will be auto-excluded):",
-          ownedPerfumes
-        );
+        devLog("🏠 Owned perfumes (will be auto-excluded):", ownedPerfumes);
       } else {
         devLog("📝 Using standard criteria-based search");
         devLog("🎯 Selected accords:", selectedAccords);
@@ -270,6 +283,7 @@ export default function StepFiltersForm({
     setResults(null);
     setCurrentStep("basic");
     setProblem("indecisive");
+    setPriceRange(1); // Reset to All Prices
     setSelectedAccords([]);
     setSelectedNotes([]);
     setDryDownNotes([]);
@@ -578,6 +592,8 @@ export default function StepFiltersForm({
                   onLongevityChange={setLongevity}
                   gender={gender}
                   onGenderChange={setGender}
+                  priceRange={priceRange}
+                  onPriceRangeChange={setPriceRange}
                 />
 
                 <div className="mt-8 flex justify-end">
@@ -606,83 +622,105 @@ export default function StepFiltersForm({
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.3 }}
-                className="space-y-6"
+                className="space-y-6 relative"
                 data-step-content
               >
-                {/* Desktop layout when "don't know" is checked */}
-                {dontKnowAccords ? (
-                  <div className="lg:grid lg:grid-cols-2 lg:gap-8 space-y-6 lg:space-y-0">
-                    {/* Left side: Accord selection */}
-                    <AccordSelection
-                      accords={accords}
-                      selectedAccords={selectedAccords}
-                      onAccordsChange={setSelectedAccords}
-                      dontKnowAccords={dontKnowAccords}
-                      onDontKnowAccordsChange={handleDontKnowAccordsChange}
-                      ownedPerfumes={ownedPerfumes}
-                      onOwnedPerfumesChange={setOwnedPerfumes}
-                      currentPerfumeInput={currentPerfumeInput}
-                      onCurrentPerfumeInputChange={setCurrentPerfumeInput}
-                      filteredOwnedPerfumeOptions={filteredOwnedPerfumeOptions}
-                      onAddOwnedPerfume={addOwnedPerfume}
-                      onRemoveOwnedPerfume={removeOwnedPerfume}
-                      perfumeNames={perfumeNames}
-                      gender={gender}
-                      hideScalablePerfumeSearch={true}
-                    />
-
-                    {/* Right side: Perfume search + Commonality */}
-                    <div className="space-y-6">
-                      <CommonalitySlider
-                        value={commonality}
-                        onChange={setCommonality}
+                {/* Background Illustration - Top Right */}
+                <div className="hidden md:block absolute top-1/4 -right-4 w-32 md:w-40 lg:w-48 pointer-events-none z-10">
+                  <motion.img
+                    src="/lovable-uploads/fragrance-accords.png"
+                    alt="Fragrance accords illustration"
+                    className="w-full h-auto"
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 0.6, scale: 1 }}
+                    transition={{ duration: 0.6, delay: 0.3 }}
+                  />
+                </div>
+                {dontKnowAccords && (
+                  <>
+                    <div className="hidden md:block absolute top-0 -right-4 w-32 md:w-40 lg:w-48 pointer-events-none z-10">
+                      <motion.img
+                        src="/lovable-uploads/fragrance-accords.png"
+                        alt="Fragrance accords illustration"
+                        className="w-full h-auto"
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 0.6, scale: 1 }}
+                        transition={{ duration: 0.6, delay: 0.3 }}
                       />
-
-                      <div className="space-y-6 p-4 bg-gray-50 rounded-lg">
-                        <div className="mb-4">
-                          <h3 className="text-sm font-medium text-gray-700 mb-2">
-                            Tell us about perfumes you already own:
-                          </h3>
-                          <p className="text-xs text-gray-600">
-                            This helps us understand your preferences better
-                            than selecting fragrance families.
-                          </p>
-                        </div>
-                        <ScalablePerfumeSearch
-                          ownedPerfumes={ownedPerfumes}
-                          onAddOwnedPerfume={addOwnedPerfume}
-                          onRemoveOwnedPerfume={removeOwnedPerfume}
-                          gender={gender}
-                        />
-                      </div>
                     </div>
-                  </div>
-                ) : (
-                  /* Standard layout */
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <AccordSelection
-                      accords={accords}
-                      selectedAccords={selectedAccords}
-                      onAccordsChange={setSelectedAccords}
-                      dontKnowAccords={dontKnowAccords}
-                      onDontKnowAccordsChange={handleDontKnowAccordsChange}
-                      ownedPerfumes={ownedPerfumes}
-                      onOwnedPerfumesChange={setOwnedPerfumes}
-                      currentPerfumeInput={currentPerfumeInput}
-                      onCurrentPerfumeInputChange={setCurrentPerfumeInput}
-                      filteredOwnedPerfumeOptions={filteredOwnedPerfumeOptions}
-                      onAddOwnedPerfume={addOwnedPerfume}
-                      onRemoveOwnedPerfume={removeOwnedPerfume}
-                      perfumeNames={perfumeNames}
-                      gender={gender}
-                    />
 
-                    <CommonalitySlider
-                      value={commonality}
-                      onChange={setCommonality}
-                    />
-                  </div>
+                    <div className="hidden md:block absolute top-1/2 -right-4 w-32 md:w-40 lg:w-48 pointer-events-none z-10">
+                      <motion.img
+                        src="/lovable-uploads/fragrance-accords.png"
+                        alt="Fragrance accords illustration"
+                        className="w-full h-auto"
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 0.6, scale: 1 }}
+                        transition={{ duration: 0.6, delay: 0.3 }}
+                      />
+                    </div>
+                  </>
                 )}
+                <div className="hidden md:block absolute top-1/4 -left-4 w-32 md:w-40 lg:w-48 pointer-events-none z-10">
+                  <motion.img
+                    src="/lovable-uploads/fragrance-accords-left.png"
+                    alt="Fragrance accords illustration"
+                    className="w-full h-auto"
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 0.6, scale: 1 }}
+                    transition={{ duration: 0.6, delay: 0.3 }}
+                  />
+                </div>
+                {dontKnowAccords && (
+                  <>
+                    <div className="hidden md:block absolute top-0 -left-4 w-32 md:w-40 lg:w-48 pointer-events-none z-10">
+                      <motion.img
+                        src="/lovable-uploads/fragrance-accords-left.png"
+                        alt="Fragrance accords illustration"
+                        className="w-full h-auto"
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 0.6, scale: 1 }}
+                        transition={{ duration: 0.6, delay: 0.3 }}
+                      />
+                    </div>
+                    <div className="hidden md:block absolute top-1/2 -left-4 w-32 md:w-40 lg:w-48 pointer-events-none z-10">
+                      <motion.img
+                        src="/lovable-uploads/fragrance-accords-left.png"
+                        alt="Fragrance accords illustration"
+                        className="w-full h-auto"
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 0.6, scale: 1 }}
+                        transition={{ duration: 0.6, delay: 0.3 }}
+                      />
+                    </div>
+                  </>
+                )}
+
+                {/* Single column layout for all scenarios */}
+                <div className="space-y-8 max-w-2xl mx-auto relative z-10">
+                  <AccordSelection
+                    accords={accords}
+                    selectedAccords={selectedAccords}
+                    onAccordsChange={setSelectedAccords}
+                    dontKnowAccords={dontKnowAccords}
+                    onDontKnowAccordsChange={handleDontKnowAccordsChange}
+                    ownedPerfumes={ownedPerfumes}
+                    onOwnedPerfumesChange={setOwnedPerfumes}
+                    currentPerfumeInput={currentPerfumeInput}
+                    onCurrentPerfumeInputChange={setCurrentPerfumeInput}
+                    filteredOwnedPerfumeOptions={filteredOwnedPerfumeOptions}
+                    onAddOwnedPerfume={addOwnedPerfume}
+                    onRemoveOwnedPerfume={removeOwnedPerfume}
+                    perfumeNames={perfumeNames}
+                    gender={gender}
+                    hideScalablePerfumeSearch={false}
+                  />
+
+                  <CommonalitySlider
+                    value={commonality}
+                    onChange={setCommonality}
+                  />
+                </div>
 
                 <div className="flex justify-between pt-24">
                   <Button
