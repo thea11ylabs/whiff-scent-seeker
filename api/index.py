@@ -5,13 +5,10 @@ import pandas as pd
 from urllib.parse import parse_qs, urlparse
 from typing import Dict, List, Optional, Any
 
-# Add project root to path
-sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
-
-# Import backend modules
+# Import backend modules from local lib directory
 try:
-    from backend.utils.data_manager import get_data_manager
-    from backend.core.fragrance_operations import get_recommendations, filter_brands_by_query
+    from api.lib.utils.data_manager import get_data_manager
+    from api.lib.core.fragrance_operations import get_recommendations, filter_brands_by_query
 except ImportError as e:
     print(f"Import error: {e}")
     # Fallback imports for debugging
