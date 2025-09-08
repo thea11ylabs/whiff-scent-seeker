@@ -6,10 +6,10 @@ import os
 sys.path.insert(0, os.path.dirname(__file__))
 
 try:
-    from backend.utils.data_manager import get_data_manager
+    from api.lib.utils.data_manager import get_data_manager
 except ImportError:
     # Fallback for different import contexts
-    from backend.utils.data_manager import get_data_manager
+    from api.lib.utils.data_manager import get_data_manager
 
 def handler(request):
     """Handle health check requests."""
