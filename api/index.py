@@ -493,7 +493,23 @@ def handler(request):
             }
         
         # Route to appropriate handler
-        if path == 'health' or path == '':
+        if path == 'test':
+            return {
+                'statusCode': 200,
+                'headers': {
+                    'Content-Type': 'application/json',
+                    'Access-Control-Allow-Origin': '*',
+                    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+                    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+                },
+                'body': json.dumps({
+                    'message': 'Gateway function is working!',
+                    'path': path,
+                    'method': method,
+                    'timestamp': str(os.getcwd())
+                })
+            }
+        elif path == 'health' or path == '':
             return handle_health(request)
         elif path == 'brands':
             return handle_brands(request)
