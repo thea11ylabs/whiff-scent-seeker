@@ -32,3 +32,17 @@ unmatched_notes_all.txt
 unmatched_notes_men.txt
 unmatched_notes_women.txt
 WHIFF FRAGRANCE RECOMMENDER MODEL (2).pdf
+
+# Python virtual environments
+.venv/
+venv/
+api/.venv/
+api/venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Docker files (not needed for Vercel)
+Dockerfile*

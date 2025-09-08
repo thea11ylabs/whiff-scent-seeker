@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 # Import shared models
-from models.api_models import PriceRange
+from .models.api_models import PriceRange
 
 # Import project utilities
 try:

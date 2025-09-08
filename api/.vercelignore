@@ -29,6 +29,12 @@ Dockerfile
 DEPLOYMENT.md
 scripts/
 
+# Support directories - not functions
+app/
+core/
+models/
+utils/
+
 # Large files that aren't needed
 *.zip
 *.tar.gz

@@ -2,9 +2,12 @@
   "rewrites": [
     {
       "source": "/api/brands/([^/]+)/perfumes",
-      "destination": "/api/brand_perfumes?brand=$1"
+      "destination": "/api/index?path=brand_perfumes&brand=$1"
     },
-    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { 
+      "source": "/api/(.*)", 
+      "destination": "/api/index?path=$1" 
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"
