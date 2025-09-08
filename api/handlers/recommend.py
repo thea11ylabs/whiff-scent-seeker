@@ -7,12 +7,12 @@ from urllib.parse import parse_qs
 sys.path.insert(0, os.path.dirname(__file__))
 
 try:
-    from ..utils.data_manager import get_data_manager
-    from ..core.fragrance_operations import get_recommendations
+    from backend.utils.data_manager import get_data_manager
+    from backend.core.fragrance_operations import get_recommendations
 except ImportError:
     # Fallback for different import contexts
-    from api.utils.data_manager import get_data_manager
-    from api.core.fragrance_operations import get_recommendations
+    from backend.utils.data_manager import get_data_manager
+    from backend.core.fragrance_operations import get_recommendations
 
 def get_query_param(request, param, default=''):
     """Extract query parameter from request"""
