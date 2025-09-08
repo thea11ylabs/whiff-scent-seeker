@@ -1,12 +1,8 @@
-# Exclude development files but include necessary data
+# Exclude development files
 node_modules
 .git
 .env.local
 *.log
-
-# But ensure we include CSV data files and backend code
-!*.csv
-!api/
 Whiff/
 **/tests/
 **/.venv/
