@@ -84,14 +84,30 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
   const nextStep = () => {
     if (currentStep < 8) {
       setDirection(1);
-      setCurrentStep((prev) => (prev + 1) as Step);
+      let nextStepNumber = currentStep + 1;
+      
+      // Skip steps based on user choices
+      if (currentStep === 5 && dontKnowAccords) {
+        // If user doesn't know accords, skip notes selection (step 6) and go to owned perfumes (step 7)
+        nextStepNumber = 7;
+      }
+      
+      setCurrentStep(nextStepNumber as Step);
     }
   };
 
   const prevStep = () => {
     if (currentStep > 1) {
       setDirection(-1);
-      setCurrentStep((prev) => (prev - 1) as Step);
+      let prevStepNumber = currentStep - 1;
+      
+      // Skip steps based on user choices when going back
+      if (currentStep === 7 && dontKnowAccords) {
+        // If user doesn't know accords and is at step 7, go back to step 5 (skip step 6)
+        prevStepNumber = 5;
+      }
+      
+      setCurrentStep(prevStepNumber as Step);
     }
   };
 
