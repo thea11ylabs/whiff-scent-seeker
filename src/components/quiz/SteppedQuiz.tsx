@@ -191,7 +191,7 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
                     onClick={() => setGender(genderOption)}
                     className={`px-6 py-3 rounded-lg border-2 font-medium transition-all ${
                       gender === genderOption
-                        ? "border-whiff-lime-light bg-whiff-lime-light text-black"
+                        ? "border-whiff-lime bg-whiff-lime text-black"
                         : "border-gray-300 bg-white text-gray-700 hover:border-gray-500"
                     }`}
                   >
@@ -233,7 +233,7 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
                     onClick={() => setProblem(problemOption.value)}
                     className={`px-6 py-3 rounded-lg border-2 font-medium transition-all text-left ${
                       problem === problemOption.value
-                        ? "border-whiff-lime-light bg-whiff-lime-light text-black"
+                        ? "border-whiff-lime bg-whiff-lime text-black"
                         : "border-gray-300 bg-white text-gray-700 hover:border-gray-500"
                     }`}
                   >
@@ -289,7 +289,7 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
                     onClick={() => setLongevity(longevityOption.value)}
                     className={`px-4 py-3 rounded-lg border-2 font-medium transition-all text-center ${
                       longevity === longevityOption.value
-                        ? "border-whiff-lime-light bg-whiff-lime-light text-black"
+                        ? "border-whiff-lime bg-whiff-lime text-black"
                         : "border-gray-300 bg-white text-gray-700 hover:border-gray-500"
                     }`}
                   >
