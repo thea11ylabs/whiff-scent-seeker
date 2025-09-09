@@ -293,16 +293,35 @@ export const QuizResults = ({
                   </div>
 
                   {/* Main perfume image */}
-                  <div className="relative h-80 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
-                    <div className="w-32 h-64 bg-gradient-to-br from-gray-800 to-black rounded-lg shadow-2xl flex items-center justify-center relative overflow-hidden">
-                      {/* Perfume bottle mockup */}
-                      <div className="w-24 h-48 bg-gradient-to-b from-amber-100 to-amber-200 rounded-lg relative">
-                        <div className="absolute top-2 left-1/2 transform -translate-x-1/2 w-8 h-8 bg-gray-800 rounded-full"></div>
-                        <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-xs font-bold text-gray-800 rotate-90 origin-center whitespace-nowrap">
-                          {result.brand.slice(0, 8)}
-                        </div>
-                      </div>
-                    </div>
+                  <div className="relative h-80 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center overflow-hidden">
+                    <img
+                      src={`https://images.unsplash.com/photo-${[
+                        '1594035910387-fea9ea1c0e9e', // perfume bottle 1
+                        '1615634260167-c8cdede054bc', // perfume bottle 2
+                        '1615634260504-fea9c37f0e0d', // perfume bottle 3
+                        '1594035910325-db6b02eac7c1', // perfume bottle 4
+                        '1592945403244-b8eb5b2b9f3c'  // perfume bottle 5
+                      ][idx % 5]}?w=400&h=320&fit=crop&crop=center`}
+                      alt={`${result.name} perfume bottle`}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        // Fallback to a solid color perfume bottle mockup
+                        e.currentTarget.style.display = 'none';
+                        const parent = e.currentTarget.parentElement;
+                        if (parent) {
+                          parent.innerHTML = `
+                            <div class="w-32 h-64 bg-gradient-to-br from-gray-800 to-black rounded-lg shadow-2xl flex items-center justify-center relative overflow-hidden">
+                              <div class="w-24 h-48 bg-gradient-to-b from-amber-100 to-amber-200 rounded-lg relative">
+                                <div class="absolute top-2 left-1/2 transform -translate-x-1/2 w-8 h-8 bg-gray-800 rounded-full"></div>
+                                <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-xs font-bold text-gray-800 rotate-90 origin-center whitespace-nowrap">
+                                  ${result.brand.slice(0, 8)}
+                                </div>
+                              </div>
+                            </div>
+                          `;
+                        }
+                      }}
+                    />
                   </div>
 
                   {/* Content */}

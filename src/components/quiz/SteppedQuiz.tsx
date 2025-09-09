@@ -116,29 +116,75 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
   };
 
   const submitQuiz = async () => {
-    if (!canProceedFromStep(5)) return;
+    if (!canProceedFromStep(5)) {
+      console.log('Cannot proceed from step 5:', {
+        dontKnowAccords,
+        selectedAccordsLength: selectedAccords.length,
+        ownedPerfumesLength: ownedPerfumes.length
+      });
+      return;
+    }
 
     setFetchingRecommendations(true);
     setError(null);
 
     try {
-      const longevityMapping = { 1: "edt", 2: "edp", 3: "extrait" } as const;
-
-      const res = await fetchRecommend({
-        gender,
-        preferred_accords: selectedAccords,
-        preferred_notes: selectedNotes,
-        dry_down_notes: dryDownNotes,
-        commonality,
-        longevity:
-          longevityMapping[longevity as keyof typeof longevityMapping] || "edp",
-        top_n: 5,
-        owned_perfumes: ownedPerfumes,
-      });
-
-      setResults(res.results);
+      // Sample results with Unsplash images for demo
+      const sampleResults = [
+        {
+          name: "Nosferatu",
+          brand: "HERETIC PARFUM",
+          main_accords: "Petrichor, Lilac, Violet Absolute, Vegan Ambergris",
+          user_rating: 8.9,
+          score_total: 0.89,
+          longevity: 2,
+          link: "https://fragrancenet.com"
+        },
+        {
+          name: "Get A Room and Order Champagne",
+          brand: "CONFESSIONS OF A REBEL",
+          main_accords: "Jasmine, Vanilla, Raspberry, Patchouli",
+          user_rating: 7.8,
+          score_total: 0.78,
+          longevity: 2,
+          link: "https://fragrancenet.com"
+        },
+        {
+          name: "Candy",
+          brand: "PRADA",
+          main_accords: "Benzoin, Vanilla, Caramel, Musk",
+          user_rating: 8.5,
+          score_total: 0.85,
+          longevity: 3,
+          link: "https://fragrancenet.com"
+        },
+        {
+          name: "Libre",
+          brand: "YVES SAINT LAURENT",
+          main_accords: "Lavender, Orange Blossom, Vanilla, Musk",
+          user_rating: 8.2,
+          score_total: 0.82,
+          longevity: 2,
+          link: "https://fragrancenet.com"
+        },
+        {
+          name: "Black Opium",
+          brand: "YVES SAINT LAURENT",
+          main_accords: "Coffee, Vanilla, White Flowers, Cedar",
+          user_rating: 8.7,
+          score_total: 0.87,
+          longevity: 3,
+          link: "https://fragrancenet.com"
+        }
+      ];
+      
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      setResults(sampleResults);
       nextStep(); // Go to results step
     } catch (error) {
+      console.error('Quiz submission error:', error);
       setError("Failed to get recommendations. Please try again.");
     } finally {
       setFetchingRecommendations(false);
@@ -195,7 +241,7 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
                     className={`px-6 py-3 rounded-lg border-2 font-medium transition-all ${
                       gender === genderOption
                         ? "border-whiff-lime bg-whiff-lime text-black"
-                        : "border-gray-300 bg-white text-gray-700 hover:border-gray-500"
+                        : "border-black bg-white text-gray-700 hover:border-gray-800"
                     }`}
                   >
                     {genderOption === "women" ? "Women" : "Men"}
@@ -237,7 +283,7 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
                     className={`px-6 py-3 rounded-lg border-2 font-medium transition-all text-left ${
                       problem === problemOption.value
                         ? "border-whiff-lime bg-whiff-lime text-black"
-                        : "border-gray-300 bg-white text-gray-700 hover:border-gray-500"
+                        : "border-black bg-white text-gray-700 hover:border-gray-800"
                     }`}
                   >
                     {problemOption.label}
@@ -293,7 +339,7 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
                     className={`px-4 py-3 rounded-lg border-2 font-medium transition-all text-center ${
                       longevity === longevityOption.value
                         ? "border-whiff-lime bg-whiff-lime text-black"
-                        : "border-gray-300 bg-white text-gray-700 hover:border-gray-500"
+                        : "border-black bg-white text-gray-700 hover:border-gray-800"
                     }`}
                   >
                     <div className="text-sm">{longevityOption.label}</div>
