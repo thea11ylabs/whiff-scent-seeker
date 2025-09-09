@@ -19,7 +19,11 @@ type ProblemType = "indecisive" | "skin-chemistry" | "sensitive";
 
 const STEPS = [
   { number: 1, title: "Gender", description: "Who are you shopping for?" },
-  { number: 2, title: "Experience", description: "What's your fragrance challenge?" },
+  {
+    number: 2,
+    title: "Experience",
+    description: "What's your fragrance challenge?",
+  },
   { number: 3, title: "Style", description: "How adventurous are you?" },
   { number: 4, title: "Longevity", description: "How long should it last?" },
   { number: 5, title: "Scents", description: "What do you love?" },
@@ -126,7 +130,8 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
         preferred_notes: selectedNotes,
         dry_down_notes: dryDownNotes,
         commonality,
-        longevity: longevityMapping[longevity as keyof typeof longevityMapping] || "edp",
+        longevity:
+          longevityMapping[longevity as keyof typeof longevityMapping] || "edp",
         top_n: 5,
         owned_perfumes: ownedPerfumes,
       });
@@ -141,7 +146,11 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
   };
 
   const addOwnedPerfume = (perfume: string) => {
-    if (perfume && !ownedPerfumes.includes(perfume) && ownedPerfumes.length < 3) {
+    if (
+      perfume &&
+      !ownedPerfumes.includes(perfume) &&
+      ownedPerfumes.length < 3
+    ) {
       setOwnedPerfumes([...ownedPerfumes, perfume]);
       setCurrentPerfumeInput("");
     }
@@ -152,10 +161,15 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
   };
 
   const filteredOwnedPerfumeOptions = () => {
-    if (!currentPerfumeInput.trim() || currentPerfumeInput.length < 2) return [];
+    if (!currentPerfumeInput.trim() || currentPerfumeInput.length < 2)
+      return [];
     const lowerQuery = currentPerfumeInput.toLowerCase().trim();
     return perfumeNames
-      .filter((name) => name.toLowerCase().includes(lowerQuery) && !ownedPerfumes.includes(name))
+      .filter(
+        (name) =>
+          name.toLowerCase().includes(lowerQuery) &&
+          !ownedPerfumes.includes(name)
+      )
       .slice(0, 25);
   };
 
@@ -165,26 +179,23 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
         return (
           <div className="text-center space-y-6">
             <div>
-              <h2 className="text-2xl font-semibold text-gray-800 mb-2">
-                Who are you shopping for?
-              </h2>
               <p className="text-gray-600">
                 Select the gender preference for fragrance recommendations.
               </p>
             </div>
             <div className="flex justify-center">
               <div className="flex space-x-4">
-                {(["women", "men", "unisex"] as const).map((genderOption) => (
+                {(["women", "men"] as const).map((genderOption) => (
                   <button
                     key={genderOption}
                     onClick={() => setGender(genderOption)}
                     className={`px-6 py-3 rounded-lg border-2 font-medium transition-all ${
                       gender === genderOption
-                        ? "border-whiff-lime bg-whiff-lime text-black"
-                        : "border-gray-300 bg-white text-gray-700 hover:border-whiff-lime-dark"
+                        ? "border-black bg-black text-whiff-lime"
+                        : "border-gray-300 bg-white text-gray-700 hover:border-gray-500"
                     }`}
                   >
-                    {genderOption === "women" ? "Women" : genderOption === "men" ? "Men" : "Unisex"}
+                    {genderOption === "women" ? "Women" : "Men"}
                   </button>
                 ))}
               </div>
@@ -204,18 +215,26 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
             </div>
             <div className="flex justify-center">
               <div className="flex flex-col space-y-3">
-                {([
-                  { value: "indecisive", label: "I'm indecisive about fragrances" },
-                  { value: "skin-chemistry", label: "Fragrances don't last on my skin" },
-                  { value: "sensitive", label: "I have sensitive skin" },
-                ] as const).map((problemOption) => (
+                {(
+                  [
+                    {
+                      value: "indecisive",
+                      label: "I'm indecisive about fragrances",
+                    },
+                    {
+                      value: "skin-chemistry",
+                      label: "Fragrances don't last on my skin",
+                    },
+                    { value: "sensitive", label: "I have sensitive skin" },
+                  ] as const
+                ).map((problemOption) => (
                   <button
                     key={problemOption.value}
                     onClick={() => setProblem(problemOption.value)}
                     className={`px-6 py-3 rounded-lg border-2 font-medium transition-all text-left ${
                       problem === problemOption.value
-                        ? "border-whiff-lime bg-whiff-lime text-black"
-                        : "border-gray-300 bg-white text-gray-700 hover:border-whiff-lime-dark"
+                        ? "border-black bg-black text-whiff-lime"
+                        : "border-gray-300 bg-white text-gray-700 hover:border-gray-500"
                     }`}
                   >
                     {problemOption.label}
@@ -246,24 +265,32 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
               <h2 className="text-2xl font-semibold text-gray-800 mb-2">
                 How long should your fragrance last?
               </h2>
-              <p className="text-gray-600">
-                Choose your preferred longevity.
-              </p>
+              <p className="text-gray-600">Choose your preferred longevity.</p>
             </div>
             <div className="flex justify-center">
               <div className="flex space-x-4">
-                {([
-                  { value: 1, label: "Light & Fresh (2-4 hours)", type: "EDT" },
-                  { value: 2, label: "Moderate (4-6 hours)", type: "EDP" },
-                  { value: 3, label: "Long-lasting (8+ hours)", type: "Parfum" },
-                ] as const).map((longevityOption) => (
+                {(
+                  [
+                    {
+                      value: 1,
+                      label: "Light & Fresh (2-4 hours)",
+                      type: "EDT",
+                    },
+                    { value: 2, label: "Moderate (4-6 hours)", type: "EDP" },
+                    {
+                      value: 3,
+                      label: "Long-lasting (8+ hours)",
+                      type: "Parfum",
+                    },
+                  ] as const
+                ).map((longevityOption) => (
                   <button
                     key={longevityOption.value}
                     onClick={() => setLongevity(longevityOption.value)}
                     className={`px-4 py-3 rounded-lg border-2 font-medium transition-all text-center ${
                       longevity === longevityOption.value
-                        ? "border-whiff-lime bg-whiff-lime text-black"
-                        : "border-gray-300 bg-white text-gray-700 hover:border-whiff-lime-dark"
+                        ? "border-black bg-black text-whiff-lime"
+                        : "border-gray-300 bg-white text-gray-700 hover:border-gray-500"
                     }`}
                   >
                     <div className="font-semibold">{longevityOption.type}</div>
@@ -322,7 +349,9 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
             selectedNotes={selectedNotes}
             dryDownNotes={dryDownNotes}
             commonality={commonality}
-            longevity={longevity === 1 ? "edt" : longevity === 3 ? "parfum" : "edp"}
+            longevity={
+              longevity === 1 ? "edt" : longevity === 3 ? "parfum" : "edp"
+            }
             ownedPerfumes={ownedPerfumes}
             onResultsUpdate={setResults}
           />
@@ -336,7 +365,6 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
-
       {/* Progress Bar */}
       <div className="space-y-2">
         <Progress value={(currentStep / 6) * 100} className="h-2" />
