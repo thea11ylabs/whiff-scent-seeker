@@ -237,131 +237,137 @@ export const QuizResults = ({
         exit={{ opacity: 0, y: 20 }}
         className="space-y-6 pt-4"
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredResults.map((result, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: idx * 0.1 }}
-            >
-              <Card className="bg-transparent border-gray-200 shadow-none hover:shadow-sm transition-shadow rounded-xl">
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <CardTitle className="text-lg font-semibold text-black line-clamp-2 flex justify-between">
-                        {result.link ? (
-                          <a
-                            href={result.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hover:text-whiff-lime transition-colors"
-                          >
-                            {result.name}
-                          </a>
-                        ) : (
-                          result.name
-                        )}
-                        <span className="relative group inline-block">
-                          <Badge
-                            variant="outline"
-                            className="text-xs font-medium cursor-help"
-                          >
-                            {result.longevity === 1
-                              ? "EDT"
-                              : result.longevity === 3
-                              ? "Parfum"
-                              : "EDP"}
-                          </Badge>
-                          <span className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-64 z-50 invisible group-hover:visible px-3 py-2 rounded-md bg-black text-white text-xs whitespace-normal shadow-lg transition-all duration-200 opacity-0 group-hover:opacity-90">
-                            {result.longevity === 1
-                              ? "Eau de Toilette (EDT): Lighter, fresh, typically 4-6 hours longevity"
-                              : result.longevity === 3
-                              ? "Parfum: Most concentrated, longest lasting (8+ hours)"
-                              : "Eau de Parfum (EDP): Richer, longer lasting (6-8 hours)"}
-                            <span className="absolute h-2 w-2 bg-black transform rotate-45 left-1/2 -translate-x-1/2 -bottom-1"></span>
-                          </span>
-                        </span>
-                      </CardTitle>
-                      <CardDescription className="text-gray-600 font-medium">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {filteredResults.map((result, idx) => {
+            // Create note icons mapping
+            const getNoteImage = (note: string) => {
+              const noteMap: { [key: string]: string } = {
+                'jasmine': '🌸',
+                'vanilla': '🌿',
+                'raspberry': '🍇',
+                'patchouli': '🌿',
+                'benzoin': '🟡',
+                'caramel': '🟤',
+                'musk': '⚫',
+                'rose': '🌹',
+                'citrus': '🍋',
+                'bergamot': '🍋',
+                'lavender': '💜',
+                'sandalwood': '🟫',
+                'cedar': '🌲',
+                'amber': '🟠',
+                'oud': '⚫',
+                'floral': '🌺',
+                'woody': '🌲',
+                'fresh': '💙',
+                'spicy': '🌶️',
+                'sweet': '🍯'
+              };
+              return noteMap[note.toLowerCase()] || '🌸';
+            };
+
+            // Get top 5 notes from main_accords
+            const topNotes = result.main_accords 
+              ? result.main_accords.split(',').slice(0, 5).map(note => note.trim())
+              : [];
+
+            return (
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: idx * 0.1 }}
+                className="group"
+              >
+                <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100">
+                  {/* Header with badges */}
+                  <div className="absolute top-4 left-4 z-10">
+                    <div className="bg-black text-white px-3 py-1 rounded-full text-xs font-medium">
+                      EXCLUSIVE
+                    </div>
+                  </div>
+                  <div className="absolute top-4 right-4 z-10">
+                    <div className="bg-gray-900 text-white px-3 py-1 rounded-full text-xs font-medium">
+                      ${Math.floor(Math.random() * 150) + 50}
+                    </div>
+                  </div>
+
+                  {/* Main perfume image */}
+                  <div className="relative h-80 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
+                    <div className="w-32 h-64 bg-gradient-to-br from-gray-800 to-black rounded-lg shadow-2xl flex items-center justify-center relative overflow-hidden">
+                      {/* Perfume bottle mockup */}
+                      <div className="w-24 h-48 bg-gradient-to-b from-amber-100 to-amber-200 rounded-lg relative">
+                        <div className="absolute top-2 left-1/2 transform -translate-x-1/2 w-8 h-8 bg-gray-800 rounded-full"></div>
+                        <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-xs font-bold text-gray-800 rotate-90 origin-center whitespace-nowrap">
+                          {result.brand.slice(0, 8)}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Content */}
+                  <div className="p-6 space-y-4">
+                    {/* Brand and Name */}
+                    <div className="text-center space-y-1">
+                      <h3 className="text-lg font-bold text-amber-600 uppercase tracking-wide">
                         {result.brand}
-                      </CardDescription>
+                      </h3>
+                      <p className="text-gray-900 font-medium">
+                        {result.name}
+                      </p>
+                      <p className="text-gray-500 text-sm">
+                        Retail price: ${Math.floor(Math.random() * 100) + 75}
+                      </p>
                     </div>
-                  </div>
-                </CardHeader>
 
-                <CardContent className="space-y-4">
-                  {/* Random Perfume Image */}
-                  <div className="w-full h-48 bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg flex items-center justify-center overflow-hidden">
-                    <img
-                      src={`https://picsum.photos/300/200?random=${idx + Math.random()}`}
-                      alt={`${result.name} perfume`}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        e.currentTarget.src = `https://via.placeholder.com/300x200/f3f4f6/6b7280?text=${encodeURIComponent(result.name.slice(0, 2))}`;
-                      }}
-                    />
-                  </div>
-
-                  {/* Main Accords as elegant tags */}
-                  {result.main_accords && (
-                    <div className="flex flex-wrap gap-1.5 justify-start">
-                      {result.main_accords
-                        .split(",")
-                        .slice(0, 4)
-                        .map((accord, i) => (
-                          <span
-                            key={i}
-                            className="px-2 py-1 text-xs bg-whiff-lime/10 text-gray-700 rounded-full border border-whiff-lime/20 font-medium"
-                          >
-                            {accord.trim()}
+                    {/* Note icons */}
+                    <div className="flex justify-center space-x-4 pt-4 border-t border-gray-100">
+                      {topNotes.map((note, noteIdx) => (
+                        <div key={noteIdx} className="flex flex-col items-center space-y-2">
+                          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-2xl">
+                            {getNoteImage(note)}
+                          </div>
+                          <span className="text-xs text-gray-600 capitalize text-center leading-tight">
+                            {note}
                           </span>
-                        ))}
+                        </div>
+                      ))}
                     </div>
-                  )}
 
-                  {/* User Rating */}
-                  {result.user_rating && (
-                    <div className="flex items-center space-x-2">
-                      <Label className="text-sm text-gray-600">Rating:</Label>
-                      <MagentaStarRating rating={result.user_rating} />
-                    </div>
-                  )}
-
-                  {/* Buy from FragranceNet Button */}
-                  {result.link && (
-                    <Button
-                      asChild
-                      className="w-full bg-whiff-lime text-black hover:bg-whiff-lime/90 font-medium mt-4"
-                      size="sm"
-                    >
-                      <a
-                        href={result.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-2"
+                    {/* Buy Button */}
+                    {result.link && (
+                      <Button
+                        asChild
+                        className="w-full bg-whiff-lime text-black hover:bg-whiff-lime/90 font-medium mt-6 rounded-xl h-12"
                       >
-                        <span>Buy from FragranceNet</span>
-                        <svg
-                          className="h-3 w-3"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
+                        <a
+                          href={result.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-center gap-2"
                         >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                          />
-                        </svg>
-                      </a>
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
+                          <span>Shop Now</span>
+                          <svg
+                            className="h-4 w-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                            />
+                          </svg>
+                        </a>
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
         </div>
         
         {/* Save Recommendations Section */}
