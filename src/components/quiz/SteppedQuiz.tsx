@@ -238,10 +238,10 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
                   <button
                     key={genderOption}
                     onClick={() => setGender(genderOption)}
-                    className={`px-6 py-3 rounded-lg border-2 font-medium transition-all ${
+                    className={`px-6 py-3 rounded-lg font-medium transition-all ${
                       gender === genderOption
-                        ? "border-whiff-lime bg-whiff-lime text-black"
-                        : "border-black bg-white text-gray-700 hover:border-gray-800"
+                        ? "bg-whiff-lime text-black"
+                        : "border-2 border-black bg-white text-gray-700 hover:border-gray-800"
                     }`}
                   >
                     {genderOption === "women" ? "Women" : "Men"}
@@ -280,10 +280,10 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
                   <button
                     key={problemOption.value}
                     onClick={() => setProblem(problemOption.value)}
-                    className={`px-6 py-3 rounded-lg border-2 font-medium transition-all text-left ${
+                    className={`px-6 py-3 rounded-lg font-medium transition-all text-left ${
                       problem === problemOption.value
-                        ? "border-whiff-lime bg-whiff-lime text-black"
-                        : "border-black bg-white text-gray-700 hover:border-gray-800"
+                        ? "bg-whiff-lime text-black"
+                        : "border-2 border-black bg-white text-gray-700 hover:border-gray-800"
                     }`}
                   >
                     {problemOption.label}
@@ -336,10 +336,10 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
                   <button
                     key={longevityOption.value}
                     onClick={() => setLongevity(longevityOption.value)}
-                    className={`px-4 py-3 rounded-lg border-2 font-medium transition-all text-center ${
+                    className={`px-4 py-3 rounded-lg font-medium transition-all text-center ${
                       longevity === longevityOption.value
-                        ? "border-whiff-lime bg-whiff-lime text-black"
-                        : "border-black bg-white text-gray-700 hover:border-gray-800"
+                        ? "bg-whiff-lime text-black"
+                        : "border-2 border-black bg-white text-gray-700 hover:border-gray-800"
                     }`}
                   >
                     <div className="text-sm">{longevityOption.label}</div>
