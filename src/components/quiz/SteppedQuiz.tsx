@@ -112,7 +112,7 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
   };
 
   const submitQuiz = async () => {
-    if (!canProceedFromStep(2)) return;
+    if (!canProceedFromStep(5)) return;
 
     setFetchingRecommendations(true);
     setError(null);
@@ -163,29 +163,118 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
     switch (currentStep) {
       case 1:
         return (
-          <div className="space-y-8">
-            <ProblemLongevityGenderSelector
-              problem={problem}
-              onProblemChange={setProblem}
-              gender={gender}
-              onGenderChange={setGender}
-              longevity={longevity}
-              onLongevityChange={setLongevity}
-            />
-            <div className="border-t pt-8">
-              <div className="text-center mb-6">
-                <h3 className="text-xl font-semibold text-gray-800 mb-2">
-                  How adventurous are you with fragrances?
-                </h3>
-                <p className="text-gray-600">
-                  This helps us find fragrances that match your discovery style.
-                </p>
+          <div className="text-center space-y-6">
+            <div>
+              <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+                Who are you shopping for?
+              </h2>
+              <p className="text-gray-600">
+                Select the gender preference for fragrance recommendations.
+              </p>
+            </div>
+            <div className="flex justify-center">
+              <div className="flex space-x-4">
+                {(["women", "men", "unisex"] as const).map((genderOption) => (
+                  <button
+                    key={genderOption}
+                    onClick={() => setGender(genderOption)}
+                    className={`px-6 py-3 rounded-lg border-2 font-medium transition-all ${
+                      gender === genderOption
+                        ? "border-whiff-lime bg-whiff-lime text-black"
+                        : "border-gray-300 bg-white text-gray-700 hover:border-whiff-lime-dark"
+                    }`}
+                  >
+                    {genderOption === "women" ? "Women" : genderOption === "men" ? "Men" : "Unisex"}
+                  </button>
+                ))}
               </div>
-              <CommonalitySlider value={commonality} onChange={setCommonality} />
             </div>
           </div>
         );
       case 2:
+        return (
+          <div className="text-center space-y-6">
+            <div>
+              <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+                What's your fragrance challenge?
+              </h2>
+              <p className="text-gray-600">
+                Tell us what brings you here today.
+              </p>
+            </div>
+            <div className="flex justify-center">
+              <div className="flex flex-col space-y-3">
+                {([
+                  { value: "indecisive", label: "I'm indecisive about fragrances" },
+                  { value: "skin-chemistry", label: "Fragrances don't last on my skin" },
+                  { value: "sensitive", label: "I have sensitive skin" },
+                ] as const).map((problemOption) => (
+                  <button
+                    key={problemOption.value}
+                    onClick={() => setProblem(problemOption.value)}
+                    className={`px-6 py-3 rounded-lg border-2 font-medium transition-all text-left ${
+                      problem === problemOption.value
+                        ? "border-whiff-lime bg-whiff-lime text-black"
+                        : "border-gray-300 bg-white text-gray-700 hover:border-whiff-lime-dark"
+                    }`}
+                  >
+                    {problemOption.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      case 3:
+        return (
+          <div className="text-center space-y-6">
+            <div>
+              <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+                How adventurous are you with fragrances?
+              </h2>
+              <p className="text-gray-600">
+                This helps us find fragrances that match your discovery style.
+              </p>
+            </div>
+            <CommonalitySlider value={commonality} onChange={setCommonality} />
+          </div>
+        );
+      case 4:
+        return (
+          <div className="text-center space-y-6">
+            <div>
+              <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+                How long should your fragrance last?
+              </h2>
+              <p className="text-gray-600">
+                Choose your preferred longevity.
+              </p>
+            </div>
+            <div className="flex justify-center">
+              <div className="flex space-x-4">
+                {([
+                  { value: 1, label: "Light & Fresh (2-4 hours)", type: "EDT" },
+                  { value: 2, label: "Moderate (4-6 hours)", type: "EDP" },
+                  { value: 3, label: "Long-lasting (8+ hours)", type: "Parfum" },
+                ] as const).map((longevityOption) => (
+                  <button
+                    key={longevityOption.value}
+                    onClick={() => setLongevity(longevityOption.value)}
+                    className={`px-4 py-3 rounded-lg border-2 font-medium transition-all text-center ${
+                      longevity === longevityOption.value
+                        ? "border-whiff-lime bg-whiff-lime text-black"
+                        : "border-gray-300 bg-white text-gray-700 hover:border-whiff-lime-dark"
+                    }`}
+                  >
+                    <div className="font-semibold">{longevityOption.type}</div>
+                    <div className="text-sm">{longevityOption.label}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      case 5:
         return (
           <div className="space-y-6">
             <div className="text-center">
@@ -211,28 +300,11 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
               onRemoveOwnedPerfume={removeOwnedPerfume}
               perfumeNames={perfumeNames}
               gender={gender}
-              hideScalablePerfumeSearch={true} // Hide in stepped layout
+              hideScalablePerfumeSearch={true}
             />
-            <div className="border-t pt-6">
-              <div className="text-center mb-4">
-                <h3 className="text-lg font-semibold text-gray-800 mb-2">
-                  Fine-tune your preferences (Optional)
-                </h3>
-                <p className="text-gray-600 text-sm">
-                  Add specific notes you love to make your recommendations even better.
-                </p>
-              </div>
-              <NotesSelection
-                notes={notes}
-                selectedNotes={selectedNotes}
-                onNotesChange={setSelectedNotes}
-                dryDownNotes={dryDownNotes}
-                onDryDownNotesChange={setDryDownNotes}
-              />
-            </div>
           </div>
         );
-      case 3:
+      case 6:
         return results ? (
           <QuizResults
             results={results}
@@ -264,33 +336,12 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
-      {/* Step Indicators */}
-      <div className="flex items-center justify-center space-x-8">
-        {STEPS.map((step, index) => (
-          <div key={step.number} className="flex items-center">
-            <div className="text-center">
-              <div className="text-sm font-medium text-gray-700 mb-1">
-                {step.title}
-              </div>
-              <div
-                className={`h-2 w-16 rounded-full ${
-                  currentStep >= step.number ? "bg-whiff-lime" : "bg-gray-200"
-                }`}
-              />
-            </div>
-            {index < STEPS.length - 1 && (
-              <div className="w-8 h-0.5 bg-gray-200 mx-4" />
-            )}
-          </div>
-        ))}
-      </div>
 
       {/* Progress Bar */}
       <div className="space-y-2">
-        <Progress value={(currentStep / 3) * 100} className="h-2" />
-        <div className="flex justify-between text-sm text-gray-500">
-          <span>Step {currentStep} of 3</span>
-          <span>{STEPS[currentStep - 1].title}</span>
+        <Progress value={(currentStep / 6) * 100} className="h-2" />
+        <div className="text-center text-sm text-gray-500">
+          <span>Step {currentStep} of 6</span>
         </div>
       </div>
 
@@ -337,7 +388,7 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
         </Button>
 
         <div className="flex gap-2">
-          {currentStep < 2 && (
+          {currentStep < 5 && (
             <Button
               onClick={nextStep}
               disabled={!canProceedFromStep(currentStep) || loading}
@@ -348,10 +399,10 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
             </Button>
           )}
 
-          {currentStep === 2 && (
+          {currentStep === 5 && (
             <Button
               onClick={submitQuiz}
-              disabled={!canProceedFromStep(2) || fetchingRecommendations}
+              disabled={!canProceedFromStep(5) || fetchingRecommendations}
               className="flex items-center gap-2 bg-whiff-lime text-black hover:bg-whiff-lime/90"
             >
               {fetchingRecommendations ? (
