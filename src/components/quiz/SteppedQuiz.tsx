@@ -42,7 +42,8 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
     const quizContainer = document.getElementById('quiz-container');
     if (quizContainer) {
       if (currentStep === 6) {
-        quizContainer.className = 'min-h-screen bg-white';
+        quizContainer.style.backgroundColor = '#f9f9f9';
+        quizContainer.className = 'min-h-screen';
       } else {
         quizContainer.className = 'min-h-screen bg-whiff-lime-light';
       }
@@ -443,14 +444,16 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      {/* Progress Bar */}
-      <div className="space-y-2">
-        <Progress value={(currentStep / 6) * 100} className="h-2" />
-        <div className="text-center text-sm text-gray-500">
-          <span>Step {currentStep} of 6</span>
+    <div className={`mx-auto space-y-8 ${currentStep === 6 ? 'w-full max-w-none' : 'max-w-4xl'}`}>
+      {/* Progress Bar - Only show for steps 1-5 */}
+      {currentStep < 6 && (
+        <div className="space-y-2">
+          <Progress value={(currentStep / 5) * 100} className="h-2" />
+          <div className="text-center text-sm text-gray-500">
+            <span>Step {currentStep} of 5</span>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Step Content */}
       <Card className="min-h-[500px] bg-transparent border-none shadow-none">

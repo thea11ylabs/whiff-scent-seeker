@@ -209,7 +209,7 @@ export const AccordSelection = ({
                   }}
                   className={`relative flex flex-col items-center p-4 rounded-lg border-2 cursor-pointer transition-all ${
                     isSelected
-                      ? "border-whiff-lime bg-gradient-to-br from-whiff-lime/10 via-whiff-lime/5 to-whiff-lime/10 text-black shadow-md"
+                      ? "bg-whiff-lime text-black shadow-md border-none"
                       : isDisabled
                       ? "border-gray-200 bg-gradient-to-br from-gray-50 to-gray-100 text-gray-400 cursor-not-allowed opacity-50"
                       : "border-gray-200 bg-gradient-to-br from-white to-gray-50/30 hover:border-whiff-lime-dark hover:bg-gradient-to-br hover:from-whiff-lime/5 hover:to-whiff-lime/10 hover:shadow-md text-gray-700"

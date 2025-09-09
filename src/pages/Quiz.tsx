@@ -13,30 +13,14 @@ const Quiz = () => {
 
         {/* Main Content */}
         <main className="pt-24 pb-8">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className={`${showingResults ? 'w-[95%] mx-auto px-2 sm:px-4' : 'container mx-auto px-4 sm:px-6 lg:px-8'}`}>
             {/* Header Section - Hide when showing results */}
             {!showingResults && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                className="text-center mb-12 max-w-4xl mx-auto"
-              >
-                <div className="mb-6">
-                  <span className="inline-block px-4 py-2 bg-white bg-opacity-80 backdrop-blur-sm rounded-full text-sm font-medium text-black mb-4">
-                    Data-Driven Fragrance Matching
-                  </span>
-                </div>
+              <div className="text-center mb-12">
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-black mb-6">
-                  Find Your Perfect
-                  <span className="block text-black mt-2">Signature Scent</span>
+                  Find Your Perfect Scent
                 </h1>
-                <p className="text-lg sm:text-xl text-gray-700 max-w-2xl mx-auto leading-relaxed">
-                  Our specialized algorithm analyzes thousands of fragrance profiles
-                  and user preferences to deliver scientifically-matched
-                  recommendations tailored to your unique scent profile.
-                </p>
-              </motion.div>
+              </div>
             )}
 
             {/* Filters Form Section */}
@@ -44,7 +28,7 @@ const Quiz = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="max-w-6xl mx-auto"
+              className={`${showingResults ? 'w-full' : 'max-w-6xl mx-auto'}`}
             >
               <SteppedQuiz onResultsStateChange={setShowingResults} />
             </motion.div>

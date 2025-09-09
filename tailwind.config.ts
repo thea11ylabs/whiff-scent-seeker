@@ -30,6 +30,7 @@ export default {
 					lime: '#c9fb03',
 					'lime-light': '#f4fecf',
 					'lime-dark': '#84CC16',
+					'lime-darker': '#4A5D14',
 					'magenta': "#aa0082",
 					black: '#000000',
 					gray: '#f5f5f5',

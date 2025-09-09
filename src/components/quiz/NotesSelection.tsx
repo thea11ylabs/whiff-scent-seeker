@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Heart, TrendingUp, X, CheckIcon } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -7,22 +8,51 @@ interface NotesSelectionProps {
   notes: string[];
   selectedNotes: string[];
   dryDownNotes: string[];
-  searchQuery: string;
-  onSearchChange: (query: string) => void;
-  onToggleNote: (note: string) => void;
-  onToggleDryDownNote: (note: string) => void;
-  filteredNotes: string[];
+  onNotesChange: (notes: string[]) => void;
+  onDryDownNotesChange: (notes: string[]) => void;
 }
 
 export const NotesSelection = ({
+  notes,
   selectedNotes,
   dryDownNotes,
-  searchQuery,
-  onSearchChange,
-  onToggleNote,
-  onToggleDryDownNote,
-  filteredNotes,
+  onNotesChange,
+  onDryDownNotesChange,
 }: NotesSelectionProps) => {
+  const [searchQuery, setSearchQuery] = useState("");
+  
+  // Filter notes based on search query
+  const filteredNotes = searchQuery.trim()
+    ? notes.filter(note =>
+        note.toLowerCase().includes(searchQuery.toLowerCase().trim())
+      ).slice(0, 10) // Limit to 10 results
+    : [];
+  
+  // Toggle note selection
+  const onToggleNote = (note: string) => {
+    if (selectedNotes.includes(note)) {
+      onNotesChange(selectedNotes.filter(n => n !== note));
+      // Also remove from dry down if it was selected
+      if (dryDownNotes.includes(note)) {
+        onDryDownNotesChange(dryDownNotes.filter(n => n !== note));
+      }
+    } else {
+      onNotesChange([...selectedNotes, note]);
+    }
+  };
+  
+  // Toggle dry down note selection
+  const onToggleDryDownNote = (note: string) => {
+    if (dryDownNotes.includes(note)) {
+      onDryDownNotesChange(dryDownNotes.filter(n => n !== note));
+    } else if (dryDownNotes.length < 3) {
+      onDryDownNotesChange([...dryDownNotes, note]);
+    }
+  };
+  
+  const onSearchChange = (query: string) => {
+    setSearchQuery(query);
+  };
   
   // Handle Enter key press and auto-clear after selection
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {

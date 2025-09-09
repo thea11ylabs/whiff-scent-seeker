@@ -196,7 +196,7 @@ export function AccordSelector({
                 <Badge
                   key={accordName}
                   variant="secondary"
-                  className="bg-whiff-lime bg-opacity-20 text-black border-whiff-lime flex items-center gap-1"
+                  className="bg-whiff-lime bg-opacity-20 text-black border-none flex items-center gap-1"
                 >
                   <AccordIcon 
                     emoji={accordInfo.emoji} 

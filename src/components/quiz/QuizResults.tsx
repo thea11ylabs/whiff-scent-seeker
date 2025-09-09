@@ -237,7 +237,7 @@ export const QuizResults = ({
         exit={{ opacity: 0, y: 20 }}
         className="space-y-6 pt-4"
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 md:gap-12 xl:gap-16">
           {filteredResults.map((result, idx) => {
             // Create note icons mapping
             const getNoteImage = (note: string) => {
@@ -279,7 +279,7 @@ export const QuizResults = ({
                 transition={{ delay: idx * 0.1 }}
                 className="group"
               >
-                <div className="bg-whiff-lime-light rounded-2xl transition-all duration-300 overflow-hidden shadow-sm hover:shadow-md">
+                <div className="bg-whiff-lime-light rounded-2xl transition-all duration-300 overflow-hidden transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer pt-8">
                   {/* Header with badges */}
                   <div className="absolute top-4 left-4 z-10">
                     <div className="bg-black text-white px-3 py-1 rounded-full text-xs font-medium">
@@ -293,49 +293,55 @@ export const QuizResults = ({
                   </div>
 
                   {/* Main perfume image */}
-                  <div className="relative h-96 flex items-center justify-center overflow-hidden">
+                  <div className="relative h-72 flex items-center justify-center bg-whiff-lime-light px-4">
                     <img
-                      src={`https://images.unsplash.com/photo-${[
-                        '1594035910387-fea9ea1c0e9e', // perfume bottle 1
-                        '1615634260167-c8cdede054bc', // perfume bottle 2
-                        '1615634260504-fea9c37f0e0d', // perfume bottle 3
-                        '1594035910325-db6b02eac7c1', // perfume bottle 4
-                        '1592945403244-b8eb5b2b9f3c'  // perfume bottle 5
-                      ][idx % 5]}?w=400&h=320&fit=crop&crop=center`}
+                      src={[
+                        'https://imgcdn.scentbird.com/_/rt:fill/w:384/f:png/cHJvZHVjdC9yZWJyYW5kLzU2MzMyMC5wbmc=',
+                        'https://imgcdn.scentbird.com/_/rt:fill/w:384/f:png/cHJvZHVjdC9yZWJyYW5kLzk0MzU3MS5wbmc=',
+                        'https://imgcdn.scentbird.com/_/rt:fill/w:384/f:png/cHJvZHVjdC9yZWJyYW5kL2ltZy0yNzU0LTIucG5n',
+                        'https://imgcdn.scentbird.com/_/rt:fill/w:384/f:png/cHJvZHVjdC9yZWJyYW5kLzEzNjE5MzAucG5n',
+                        'https://imgcdn.scentbird.com/_/rt:fill/w:384/f:png/c2NlbnRiaXJkL3Byb2R1Y3QtaW5mb3JtYXRpb24tbWFuYWdlbWVudC9pbWctMTc0NjU3NTA2NzUwMi5wbmc=',
+                        'https://imgcdn.scentbird.com/_/rt:fill/w:384/f:png/cHJvZHVjdC9yZWJyYW5kLzU2MzMyMC5wbmc=',
+                        'https://imgcdn.scentbird.com/_/rt:fill/w:384/f:png/cHJvZHVjdC9yZWJyYW5kLzk0MzU3MS5wbmc=',
+                        'https://imgcdn.scentbird.com/_/rt:fill/w:384/f:png/cHJvZHVjdC9yZWJyYW5kL2ltZy0yNzU0LTIucG5n',
+                        'https://imgcdn.scentbird.com/_/rt:fill/w:384/f:png/cHJvZHVjdC9yZWJyYW5kLzEzNjE5MzAucG5n',
+                        'https://imgcdn.scentbird.com/_/rt:fill/w:384/f:png/c2NlbnRiaXJkL3Byb2R1Y3QtaW5mb3JtYXRpb24tbWFuYWdlbWVudC9pbWctMTc0NjU3NTA2NzUwMi5wbmc=',
+                        'https://imgcdn.scentbird.com/_/rt:fill/w:384/f:png/cHJvZHVjdC9yZWJyYW5kLzU2MzMyMC5wbmc=',
+                        'https://imgcdn.scentbird.com/_/rt:fill/w:384/f:png/cHJvZHVjdC9yZWJyYW5kLzk0MzU3MS5wbmc='
+                      ][idx % 12]}
                       alt={`${result.name} perfume bottle`}
-                      className="w-full h-full object-cover"
+                      className="max-w-full max-h-full object-contain"
                       onError={(e) => {
-                        // Fallback to a solid color perfume bottle mockup
-                        e.currentTarget.style.display = 'none';
-                        const parent = e.currentTarget.parentElement;
-                        if (parent) {
-                          parent.innerHTML = `
-                            <div class="w-32 h-64 bg-gradient-to-br from-gray-800 to-black rounded-lg shadow-2xl flex items-center justify-center relative overflow-hidden">
-                              <div class="w-24 h-48 bg-gradient-to-b from-amber-100 to-amber-200 rounded-lg relative">
-                                <div class="absolute top-2 left-1/2 transform -translate-x-1/2 w-8 h-8 bg-gray-800 rounded-full"></div>
-                                <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-xs font-bold text-gray-800 rotate-90 origin-center whitespace-nowrap">
-                                  ${result.brand.slice(0, 8)}
-                                </div>
+                        // Fallback to a clean perfume bottle mockup if image fails
+                        const target = e.currentTarget as HTMLImageElement;
+                        target.style.display = 'none';
+                        const parent = target.parentElement;
+                        if (parent && !parent.querySelector('.fallback-bottle')) {
+                          const fallbackDiv = document.createElement('div');
+                          fallbackDiv.className = 'fallback-bottle w-40 h-64 bg-gradient-to-br from-gray-800 to-black rounded-lg shadow-lg flex items-center justify-center relative overflow-hidden mx-auto';
+                          fallbackDiv.innerHTML = `
+                            <div class="w-32 h-48 bg-gradient-to-b from-amber-100 to-amber-200 rounded-lg relative">
+                              <div class="absolute top-2 left-1/2 transform -translate-x-1/2 w-8 h-8 bg-gray-800 rounded-full"></div>
+                              <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-xs font-bold text-gray-800 rotate-90 origin-center whitespace-nowrap">
+                                ${result.brand.slice(0, 8)}
                               </div>
                             </div>
                           `;
+                          parent.appendChild(fallbackDiv);
                         }
                       }}
                     />
                   </div>
 
                   {/* Content */}
-                  <div className="p-8 space-y-6">
+                  <div className="p-12 space-y-8">
                     {/* Brand and Name */}
                     <div className="text-center space-y-1">
-                      <h3 className="text-lg font-bold text-amber-600 uppercase tracking-wide">
+                      <h3 className="text-2xl font-black text-black uppercase tracking-wide">
                         {result.brand}
                       </h3>
-                      <p className="text-gray-900 font-medium">
+                      <p className="text-gray-700 font-light text-base">
                         {result.name}
-                      </p>
-                      <p className="text-gray-500 text-sm">
-                        Retail price: ${Math.floor(Math.random() * 100) + 75}
                       </p>
                     </div>
 
