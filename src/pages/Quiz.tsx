@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import StepFiltersForm from "@/components/quiz/StepFiltersForm";
+import { SteppedQuiz } from "@/components/quiz/SteppedQuiz";
 
 const Quiz = () => {
   const [showingResults, setShowingResults] = useState(false);
@@ -46,7 +46,7 @@ const Quiz = () => {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="max-w-6xl mx-auto"
             >
-              <StepFiltersForm onResultsStateChange={setShowingResults} />
+              <SteppedQuiz onResultsStateChange={setShowingResults} />
             </motion.div>
           </div>
         </main>
