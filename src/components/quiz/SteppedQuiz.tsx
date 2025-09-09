@@ -14,13 +14,16 @@ import { AccordSelection } from "./AccordSelection";
 import { NotesSelection } from "./NotesSelection";
 import { QuizResults } from "./QuizResults";
 
-type Step = 1 | 2 | 3;
+type Step = 1 | 2 | 3 | 4 | 5 | 6;
 type ProblemType = "indecisive" | "skin-chemistry" | "sensitive";
 
 const STEPS = [
-  { number: 1, title: "Your Profile", description: "Tell us about yourself" },
-  { number: 2, title: "Scent Preferences", description: "What scents do you love?" },
-  { number: 3, title: "Results", description: "Your recommendations" },
+  { number: 1, title: "Gender", description: "Who are you shopping for?" },
+  { number: 2, title: "Experience", description: "What's your fragrance challenge?" },
+  { number: 3, title: "Style", description: "How adventurous are you?" },
+  { number: 4, title: "Longevity", description: "How long should it last?" },
+  { number: 5, title: "Scents", description: "What do you love?" },
+  { number: 6, title: "Results", description: "Your recommendations" },
 ] as const;
 
 interface SteppedQuizProps {
@@ -69,11 +72,11 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
 
   // Update results state for parent component
   useEffect(() => {
-    onResultsStateChange?.(currentStep === 3);
+    onResultsStateChange?.(currentStep === 6);
   }, [currentStep, onResultsStateChange]);
 
   const nextStep = () => {
-    if (currentStep < 3) {
+    if (currentStep < 6) {
       setDirection(1);
       setCurrentStep((prev) => (prev + 1) as Step);
     }
@@ -89,13 +92,19 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
   const canProceedFromStep = (step: Step): boolean => {
     switch (step) {
       case 1:
-        return true; // Always can proceed from profile
+        return true; // Always can proceed from gender selection
       case 2:
+        return true; // Always can proceed from problem selection
+      case 3:
+        return true; // Always can proceed from commonality
+      case 4:
+        return true; // Always can proceed from longevity
+      case 5:
         if (dontKnowAccords) {
           return selectedAccords.length >= 2 || ownedPerfumes.length > 0;
         }
         return selectedAccords.length >= 2;
-      case 3:
+      case 6:
         return false; // Can't proceed from results
       default:
         return false;

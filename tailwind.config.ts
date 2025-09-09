@@ -28,6 +28,7 @@ export default {
 				foreground: 'hsl(var(--foreground))',
 				whiff: {
 					lime: '#c9fb03',
+					'lime-light': '#e9fd9a',
 					'lime-dark': '#84CC16',
 					'magenta': "#aa0082",
 					black: '#000000',
