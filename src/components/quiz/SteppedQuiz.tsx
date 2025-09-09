@@ -241,7 +241,7 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
                     className={`px-6 py-3 rounded-lg font-medium transition-all ${
                       gender === genderOption
                         ? "bg-whiff-lime text-black"
-                        : "border-2 border-black bg-white text-gray-700 hover:border-gray-800"
+                        : "bg-white text-gray-700 hover:bg-gray-50"
                     }`}
                   >
                     {genderOption === "women" ? "Women" : "Men"}
@@ -283,7 +283,7 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
                     className={`px-6 py-3 rounded-lg font-medium transition-all text-left ${
                       problem === problemOption.value
                         ? "bg-whiff-lime text-black"
-                        : "border-2 border-black bg-white text-gray-700 hover:border-gray-800"
+                        : "bg-white text-gray-700 hover:bg-gray-50"
                     }`}
                   >
                     {problemOption.label}
@@ -339,7 +339,7 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
                     className={`px-4 py-3 rounded-lg font-medium transition-all text-center ${
                       longevity === longevityOption.value
                         ? "bg-whiff-lime text-black"
-                        : "border-2 border-black bg-white text-gray-700 hover:border-gray-800"
+                        : "bg-white text-gray-700 hover:bg-gray-50"
                     }`}
                   >
                     <div className="text-sm">{longevityOption.label}</div>

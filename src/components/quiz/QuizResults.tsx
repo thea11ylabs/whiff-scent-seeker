@@ -279,7 +279,7 @@ export const QuizResults = ({
                 transition={{ delay: idx * 0.1 }}
                 className="group"
               >
-                <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100">
+                <div className="bg-transparent rounded-2xl border border-gray-300 hover:border-gray-400 transition-all duration-300 overflow-hidden">
                   {/* Header with badges */}
                   <div className="absolute top-4 left-4 z-10">
                     <div className="bg-black text-white px-3 py-1 rounded-full text-xs font-medium">
@@ -293,7 +293,7 @@ export const QuizResults = ({
                   </div>
 
                   {/* Main perfume image */}
-                  <div className="relative h-80 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center overflow-hidden">
+                  <div className="relative h-80 flex items-center justify-center overflow-hidden">
                     <img
                       src={`https://images.unsplash.com/photo-${[
                         '1594035910387-fea9ea1c0e9e', // perfume bottle 1
@@ -340,10 +340,10 @@ export const QuizResults = ({
                     </div>
 
                     {/* Note icons */}
-                    <div className="flex justify-center space-x-4 pt-4 border-t border-gray-100">
+                    <div className="flex justify-center space-x-4 pt-4">
                       {topNotes.map((note, noteIdx) => (
                         <div key={noteIdx} className="flex flex-col items-center space-y-2">
-                          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-2xl">
+                          <div className="w-12 h-12 rounded-full flex items-center justify-center text-2xl border border-gray-300">
                             {getNoteImage(note)}
                           </div>
                           <span className="text-xs text-gray-600 capitalize text-center leading-tight">
