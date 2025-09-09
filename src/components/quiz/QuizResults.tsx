@@ -161,7 +161,7 @@ export const QuizResults = ({
             ? "extrait"
             : "any",
         top_n: 5,
-        price_range: maxPrice,
+        price_range: { low: 0, high: maxPrice }, // Proper price range object
         owned_perfumes: ownedPerfumes, // Automatically excluded by backend
       });
 
@@ -256,7 +256,7 @@ export const QuizResults = ({
                 // Fruits
                 'apple': '🍎', 'pear': '🍐', 'peach': '🍑', 'apricot': '🍑',
                 'strawberry': '🍓', 'raspberry': '🍇', 'blackberry': '🫐', 'cherry': '🍒',
-                'plum': '🟣', 'fig': '🟫', 'coconut': '🥥', 'pineapple': '🍍',
+                'plum': '🟣', 'fig': '🟫', 'pineapple': '🍍',
                 'melon': '🍈', 'watermelon': '🍉', 'grape': '🍇',
                 
                 // Spices & Herbs
