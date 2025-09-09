@@ -203,20 +203,25 @@ export default function StepFiltersForm({
 
       // Always send selected accords and notes, regardless of mode
       // In "don't know accords" mode, selectedAccords contains the familiar scents the user picked
-      
+
       // Convert price range selection to API format
       const getPriceRange = (priceValue: number) => {
         switch (priceValue) {
-          case 1: return { low: 0, high: -1 }; // All Prices
-          case 2: return { low: 0, high: 25 }; // Under $25
-          case 3: return { low: 25, high: 50 }; // $25 - $50
-          case 4: return { low: 50, high: 100 }; // $50 - $100
-          case 5: return { low: 100, high: 200 }; // $100 - $200
-          case 6: return { low: 200, high: -1 }; // $200+
-          default: return { low: 0, high: -1 }; // Default to All Prices
+          case 1:
+            return { low: 0, high: -1 }; // All Prices
+          case 3:
+            return { low: 25, high: 50 }; // $25 - $50
+          case 4:
+            return { low: 50, high: 100 }; // $50 - $100
+          case 5:
+            return { low: 100, high: 200 }; // $100 - $200
+          case 6:
+            return { low: 200, high: -1 }; // $200+
+          default:
+            return { low: 0, high: -1 }; // Default to All Prices
         }
       };
-      
+
       const apiPromise = fetchRecommend({
         gender,
         preferred_accords: selectedAccords, // Send familiar scents as accords

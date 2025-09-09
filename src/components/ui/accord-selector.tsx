@@ -36,6 +36,7 @@ const accordEmojis: { [key: string]: { emoji: string; description: string } } =
     animal: { emoji: "🦌", description: "Musk, ambergris, civet" },
     animalic: { emoji: "🦌", description: "Musk, ambergris, civet" },
     musky: { emoji: "🤍", description: "Clean musk, skin" },
+    "white musky": { emoji: "/lovable-uploads/icons/freshly-laundered-sheets.png", description: "Fresh laundry, clean sheets" },
     sensual: { emoji: "💋", description: "Intimate, alluring" },
 
     // Leather & Smoky
@@ -93,6 +94,7 @@ const getAccordInfo = (accordName: string) => {
       name: accordName,
       emoji: accordEmojis[lowerName].emoji,
       description: accordEmojis[lowerName].description,
+      isImage: accordEmojis[lowerName].emoji.startsWith('/'),
     };
   }
 
@@ -101,7 +103,22 @@ const getAccordInfo = (accordName: string) => {
     name: accordName,
     emoji: "🌺",
     description: "Fragrance accord",
+    isImage: false,
   };
+};
+
+// Component to render either emoji or image
+const AccordIcon = ({ emoji, isImage, alt }: { emoji: string; isImage: boolean; alt: string }) => {
+  if (isImage) {
+    return (
+      <img 
+        src={emoji} 
+        alt={alt}
+        className="w-4 h-4 object-contain"
+      />
+    );
+  }
+  return <span>{emoji}</span>;
 };
 
 interface AccordSelectorProps {
@@ -181,7 +198,11 @@ export function AccordSelector({
                   variant="secondary"
                   className="bg-whiff-lime bg-opacity-20 text-black border-whiff-lime flex items-center gap-1"
                 >
-                  <span>{accordInfo.emoji}</span>
+                  <AccordIcon 
+                    emoji={accordInfo.emoji} 
+                    isImage={accordInfo.isImage} 
+                    alt={`${accordName} icon`} 
+                  />
                   {accordName}
                   <button
                     onClick={(e) => {

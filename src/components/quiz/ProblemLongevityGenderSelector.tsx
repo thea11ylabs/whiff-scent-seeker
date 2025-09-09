@@ -28,7 +28,6 @@ export const ProblemLongevityGenderSelector = ({
   priceRange,
   onPriceRangeChange,
 }: ProblemLongevityGenderSelectorProps) => {
-
   const problemOptions = [
     {
       value: "indecisive" as const,
@@ -53,12 +52,36 @@ export const ProblemLongevityGenderSelector = ({
   ];
 
   const priceOptions = [
-    { value: 1, label: "All Prices", description: "Any budget", range: { low: 0, high: -1 } },
-    { value: 2, label: "Under $25", description: "Budget friendly", range: { low: 0, high: 25 } },
-    { value: 3, label: "$25 - $50", description: "Affordable range", range: { low: 25, high: 50 } },
-    { value: 4, label: "$50 - $100", description: "Mid range", range: { low: 50, high: 100 } },
-    { value: 5, label: "$100 - $200", description: "Premium range", range: { low: 100, high: 200 } },
-    { value: 6, label: "$200+", description: "Luxury tier", range: { low: 200, high: -1 } },
+    {
+      value: 1,
+      label: "All Prices",
+      description: "Any budget",
+      range: { low: 0, high: -1 },
+    },
+    {
+      value: 3,
+      label: "Under $100",
+      description: "Affordable range",
+      range: { low: 0, high: 100 },
+    },
+    {
+      value: 4,
+      label: "$100 - $250",
+      description: "Mid range",
+      range: { low: 100, high: 250 },
+    },
+    {
+      value: 5,
+      label: "$250 - $500",
+      description: "Premium range",
+      range: { low: 250, high: 500 },
+    },
+    {
+      value: 6,
+      label: "$500+",
+      description: "Luxury tier",
+      range: { low: 500, high: -1 },
+    },
   ];
 
   const genderOptions = [

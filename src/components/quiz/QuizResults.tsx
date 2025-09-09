@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
-import { Star, TrendingUp, Clock, DollarSign, Filter } from "lucide-react";
+import { Star, TrendingUp, Clock, DollarSign, Filter, Save } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -71,10 +72,12 @@ export const QuizResults = ({
   ownedPerfumes = [],
   onResultsUpdate,
 }: QuizResultsProps) => {
+  const navigate = useNavigate();
   const [priceFilter, setPriceFilter] = useState<string | null>(null);
   const [filteredResults, setFilteredResults] =
     useState<RecommendItem[]>(results);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const getCommonalityLabel = (value: number) => {
     const labels = [
       "Very Niche",
@@ -87,12 +90,46 @@ export const QuizResults = ({
   };
 
   const priceRanges = [
-    { label: "Under $25", value: "0-25", max: 25 },
-    { label: "$25 - $50", value: "25-50", max: 50 },
-    { label: "$50 - $100", value: "50-100", max: 100 },
-    { label: "$100 - $200", value: "100-200", max: 200 },
-    { label: "$200+", value: "200+", max: 500 },
+    { label: "All Prices", value: "all", max: 500 },
+    { label: "Under $100", value: "100", max: 100 },
+    { label: "$100 - $250", value: "250", max: 250 },
+    { label: "$250 - $500", value: "500", max: 500 },
+    { label: "$500+", value: "500+", max: 500 },    
   ];
+
+  const handleSaveRecommendations = async () => {
+    setSaving(true);
+    
+    try {
+      // Store recommendations in localStorage for later retrieval after sign in
+      const recommendationsToSave = {
+        results: filteredResults,
+        preferences: {
+          gender,
+          selectedAccords,
+          selectedNotes,
+          dryDownNotes,
+          commonality,
+          longevity,
+          priceFilter
+        },
+        timestamp: new Date().toISOString()
+      };
+      
+      localStorage.setItem('saved_recommendations', JSON.stringify(recommendationsToSave));
+      
+      // Add a small delay for UX
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      // Navigate to sign in page
+      navigate('/signin?from=recommendations');
+      
+    } catch (error) {
+      console.error('Error saving recommendations:', error);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const applyPriceFilter = async (priceRange: string | null) => {
     if (!gender || !onResultsUpdate) return;
@@ -115,13 +152,14 @@ export const QuizResults = ({
         preferred_notes: selectedNotes,
         dry_down_notes: dryDownNotes,
         commonality,
-        longevity: longevity === "edp"
-          ? "edp"
-          : longevity === "edt"
-          ? "edt"
-          : longevity === "parfum"
-          ? "extrait"
-          : "any",
+        longevity:
+          longevity === "edp"
+            ? "edp"
+            : longevity === "edt"
+            ? "edt"
+            : longevity === "parfum"
+            ? "extrait"
+            : "any",
         top_n: 5,
         price_range: maxPrice,
         owned_perfumes: ownedPerfumes, // Automatically excluded by backend
@@ -348,6 +386,46 @@ export const QuizResults = ({
             </motion.div>
           ))}
         </div>
+        
+        {/* Save Recommendations Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="flex flex-col items-center space-y-4 py-8 border-t border-gray-200 mt-8"
+        >
+          <div className="text-center">
+            <h3 className="text-lg font-semibold text-gray-800 mb-2">
+              Love these recommendations?
+            </h3>
+            <p className="text-sm text-gray-600 max-w-md">
+              Save your personalized fragrance recommendations and access them anytime.
+              Sign in to create your fragrance profile.
+            </p>
+          </div>
+          
+          <Button
+            onClick={handleSaveRecommendations}
+            disabled={saving}
+            className="bg-whiff-lime text-black hover:bg-whiff-lime/90 font-medium px-8 py-3 text-base"
+          >
+            {saving ? (
+              <>
+                <div className="animate-spin rounded-full h-4 w-4 border-2 border-gray-600 border-t-transparent mr-2" />
+                Saving...
+              </>
+            ) : (
+              <>
+                <Save className="mr-2 h-4 w-4" />
+                Save Recommendations
+              </>
+            )}
+          </Button>
+          
+          <p className="text-xs text-gray-500 text-center max-w-sm">
+            You'll be redirected to sign in. Your recommendations will be saved and ready when you return.
+          </p>
+        </motion.div>
       </motion.div>
     </div>
   );

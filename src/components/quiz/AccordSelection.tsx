@@ -60,8 +60,9 @@ const curatedAccords = [
   },
   {
     name: "Musky",
-    emoji: "🤍",
+    emoji: "/lovable-uploads/icons/freshly-laundered-sheets.png",
     description: "Clean sheets, cotton",
+    isImage: true,
   },
   {
     name: "Spicy",
@@ -74,6 +75,22 @@ const curatedAccords = [
     description: "New bag, car interior",
   },
 ];
+
+// Component to render either emoji or image
+const AccordIcon = ({
+  emoji,
+  isImage,
+  alt,
+}: {
+  emoji: string;
+  isImage?: boolean;
+  alt: string;
+}) => {
+  if (isImage) {
+    return <img src={emoji} alt={alt} className="w-16 h-16 object-contain" />;
+  }
+  return <span className="text-2xl">{emoji}</span>;
+};
 
 // Helper function to get accord info for curated accords only
 // (Main accord emoji mapping moved to accord-selector.tsx)
@@ -198,7 +215,13 @@ export const AccordSelection = ({
                       : "border-gray-200 bg-gradient-to-br from-white to-gray-50/30 hover:border-whiff-lime-dark hover:bg-gradient-to-br hover:from-whiff-lime/5 hover:to-whiff-lime/10 hover:shadow-md text-gray-700"
                   }`}
                 >
-                  <span className="text-3xl mb-2">{accord.emoji}</span>
+                  <div className="mb-2">
+                    <AccordIcon
+                      emoji={accord.emoji}
+                      isImage={accord.isImage}
+                      alt={`${accord.name} icon`}
+                    />
+                  </div>
                   <span className="text-sm font-semibold text-center text-gray-900 mb-1 leading-tight">
                     {accord.description}
                   </span>

@@ -100,7 +100,7 @@ const getApiBase = () => {
     }
   }
   
-  devApiLog('Using localhost fallback')
+  devApiLog('Using localhost fallback (FastAPI server without /api prefix)')
   return 'http://localhost:8000'
 }
 
