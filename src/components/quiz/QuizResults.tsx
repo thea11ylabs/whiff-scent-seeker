@@ -183,7 +183,7 @@ export const QuizResults = ({
     <div className="space-y-6">
       {/* Sticky Price Filter Section */}
       {gender && onResultsUpdate && (
-        <div className="sticky md:static top-16 z-30 bg-white/80 backdrop-blur-md border border-white/20 rounded-xl shadow-lg mb-6 before:absolute before:inset-0 before:bg-gradient-to-r before:from-white/10 before:to-white/5 before:rounded-xl before:pointer-events-none">
+        <div className="sticky md:static top-16 z-30 bg-transparent border border-gray-200 rounded-xl shadow-none mb-6">
           <CardContent className="p-4 relative">
             <div className="flex items-center gap-2 mb-3">
               <Filter className="h-4 w-4 text-gray-600" />
@@ -245,7 +245,7 @@ export const QuizResults = ({
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: idx * 0.1 }}
             >
-              <Card className="bg-white border-gray-200 shadow-sm hover:shadow-md transition-shadow rounded-xl">
+              <Card className="bg-transparent border-gray-200 shadow-none hover:shadow-sm transition-shadow rounded-xl">
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">

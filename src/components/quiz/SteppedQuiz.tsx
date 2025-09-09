@@ -14,7 +14,7 @@ import { AccordSelection } from "./AccordSelection";
 import { NotesSelection } from "./NotesSelection";
 import { QuizResults } from "./QuizResults";
 
-type Step = 1 | 2 | 3 | 4 | 5 | 6;
+type Step = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 type ProblemType = "indecisive" | "skin-chemistry" | "sensitive";
 
 const STEPS = [
@@ -27,7 +27,9 @@ const STEPS = [
   { number: 3, title: "Style", description: "How adventurous are you?" },
   { number: 4, title: "Longevity", description: "How long should it last?" },
   { number: 5, title: "Scents", description: "What do you love?" },
-  { number: 6, title: "Results", description: "Your recommendations" },
+  { number: 6, title: "Notes", description: "Fine-tune your preferences" },
+  { number: 7, title: "Owned", description: "Perfumes you already have" },
+  { number: 8, title: "Results", description: "Your recommendations" },
 ] as const;
 
 interface SteppedQuizProps {
@@ -76,11 +78,11 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
 
   // Update results state for parent component
   useEffect(() => {
-    onResultsStateChange?.(currentStep === 6);
+    onResultsStateChange?.(currentStep === 8);
   }, [currentStep, onResultsStateChange]);
 
   const nextStep = () => {
-    if (currentStep < 6) {
+    if (currentStep < 8) {
       setDirection(1);
       setCurrentStep((prev) => (prev + 1) as Step);
     }
@@ -109,6 +111,10 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
         }
         return selectedAccords.length >= 2;
       case 6:
+        return true; // Always can proceed from notes (optional)
+      case 7:
+        return true; // Always can proceed from owned perfumes (optional)
+      case 8:
         return false; // Can't proceed from results
       default:
         return false;
@@ -116,7 +122,7 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
   };
 
   const submitQuiz = async () => {
-    if (!canProceedFromStep(5)) return;
+    if (!canProceedFromStep(7)) return;
 
     setFetchingRecommendations(true);
     setError(null);
@@ -179,6 +185,9 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
         return (
           <div className="text-center space-y-6">
             <div>
+              <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+                Who are you shopping for?
+              </h2>
               <p className="text-gray-600">
                 Select the gender preference for fragrance recommendations.
               </p>
@@ -293,7 +302,6 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
                         : "border-gray-300 bg-white text-gray-700 hover:border-gray-500"
                     }`}
                   >
-                    <div className="font-semibold">{longevityOption.type}</div>
                     <div className="text-sm">{longevityOption.label}</div>
                   </button>
                 ))}
@@ -332,6 +340,60 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
           </div>
         );
       case 6:
+        return (
+          <div className="space-y-6">
+            <div className="text-center">
+              <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+                Fine-tune your preferences
+              </h2>
+              <p className="text-gray-600">
+                Add specific notes you love to make your recommendations even
+                better. (Optional)
+              </p>
+            </div>
+            <NotesSelection
+              notes={notes}
+              selectedNotes={selectedNotes}
+              onNotesChange={setSelectedNotes}
+              dryDownNotes={dryDownNotes}
+              onDryDownNotesChange={setDryDownNotes}
+            />
+          </div>
+        );
+      case 7:
+        return (
+          <div className="space-y-6">
+            <div className="text-center">
+              <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+                Tell us about perfumes you already own
+              </h2>
+              <p className="text-gray-600">
+                This helps us understand your preferences and avoid recommending
+                what you already have. (Optional)
+              </p>
+            </div>
+            <div className="mt-6">
+              <AccordSelection
+                accords={accords}
+                selectedAccords={selectedAccords}
+                onAccordsChange={setSelectedAccords}
+                dontKnowAccords={true}
+                onDontKnowAccordsChange={setDontKnowAccords}
+                ownedPerfumes={ownedPerfumes}
+                onOwnedPerfumesChange={setOwnedPerfumes}
+                currentPerfumeInput={currentPerfumeInput}
+                onCurrentPerfumeInputChange={setCurrentPerfumeInput}
+                filteredOwnedPerfumeOptions={filteredOwnedPerfumeOptions()}
+                onAddOwnedPerfume={addOwnedPerfume}
+                onRemoveOwnedPerfume={removeOwnedPerfume}
+                perfumeNames={perfumeNames}
+                gender={gender}
+                hideScalablePerfumeSearch={false}
+              />
+            </div>
+          </div>
+        );
+      case 8:
         return results ? (
           <QuizResults
             results={results}
@@ -367,19 +429,14 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
     <div className="max-w-4xl mx-auto space-y-8">
       {/* Progress Bar */}
       <div className="space-y-2">
-        <Progress value={(currentStep / 6) * 100} className="h-2" />
+        <Progress value={(currentStep / 8) * 100} className="h-2" />
         <div className="text-center text-sm text-gray-500">
-          <span>Step {currentStep} of 6</span>
+          <span>Step {currentStep} of 8</span>
         </div>
       </div>
 
       {/* Step Content */}
-      <Card className="min-h-[500px]">
-        <CardHeader className="text-center pb-6">
-          <CardTitle className="text-xl font-medium text-gray-800">
-            {STEPS[currentStep - 1].description}
-          </CardTitle>
-        </CardHeader>
+      <Card className="min-h-[500px] bg-transparent border-none shadow-none">
         <CardContent>
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
@@ -416,7 +473,7 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
         </Button>
 
         <div className="flex gap-2">
-          {currentStep < 5 && (
+          {currentStep < 7 && (
             <Button
               onClick={nextStep}
               disabled={!canProceedFromStep(currentStep) || loading}
@@ -427,10 +484,10 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
             </Button>
           )}
 
-          {currentStep === 5 && (
+          {currentStep === 7 && (
             <Button
               onClick={submitQuiz}
-              disabled={!canProceedFromStep(5) || fetchingRecommendations}
+              disabled={!canProceedFromStep(7) || fetchingRecommendations}
               className="flex items-center gap-2 bg-whiff-lime text-black hover:bg-whiff-lime/90"
             >
               {fetchingRecommendations ? (
