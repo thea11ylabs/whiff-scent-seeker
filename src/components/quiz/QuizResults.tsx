@@ -291,6 +291,18 @@ export const QuizResults = ({
                 </CardHeader>
 
                 <CardContent className="space-y-4">
+                  {/* Random Perfume Image */}
+                  <div className="w-full h-48 bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg flex items-center justify-center overflow-hidden">
+                    <img
+                      src={`https://picsum.photos/300/200?random=${idx + Math.random()}`}
+                      alt={`${result.name} perfume`}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.src = `https://via.placeholder.com/300x200/f3f4f6/6b7280?text=${encodeURIComponent(result.name.slice(0, 2))}`;
+                      }}
+                    />
+                  </div>
+
                   {/* Main Accords as elegant tags */}
                   {result.main_accords && (
                     <div className="flex flex-wrap gap-1.5 justify-start">
@@ -308,48 +320,13 @@ export const QuizResults = ({
                     </div>
                   )}
 
-                  {/* Notes displayed in collapsible accordion */}
-                  <NotesAccordion
-                    topNotes={result.top_notes}
-                    middleNotes={result.middle_notes}
-                    baseNotes={result.base_notes}
-                  />
-
-                  {/* Scoring Section - Restored */}
-                  <div className="grid grid-cols-2 gap-3 text-xs">
-                    {result.score_accord && (
-                      <div className="bg-gray-50 rounded p-2">
-                        <Label className="text-gray-500">Accord Score</Label>
-                        <p className="font-semibold text-gray-700">
-                          {result.score_accord.toFixed(2)}
-                        </p>
-                      </div>
-                    )}
-                    {result.score_notes && (
-                      <div className="bg-gray-50 rounded p-2">
-                        <Label className="text-gray-500">Notes Score</Label>
-                        <p className="font-semibold text-gray-700">
-                          {result.score_notes.toFixed(2)}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 text-xs">
-                    {result.score_total && (
-                      <div className="bg-gray-50 rounded p-2">
-                        <Label className="text-gray-500">Total Score</Label>
-                        <p className="font-semibold text-gray-700">
-                          {result.score_total.toFixed(2)}
-                        </p>
-                      </div>
-                    )}
-                    {result.user_rating && (
-                      <div className="bg-gray-50 rounded p-2">
-                        <Label className="text-gray-500">User Rating</Label>
-                        <MagentaStarRating rating={result.user_rating} />
-                      </div>
-                    )}
-                  </div>
+                  {/* User Rating */}
+                  {result.user_rating && (
+                    <div className="flex items-center space-x-2">
+                      <Label className="text-sm text-gray-600">Rating:</Label>
+                      <MagentaStarRating rating={result.user_rating} />
+                    </div>
+                  )}
 
                   {/* Buy from FragranceNet Button */}
                   {result.link && (
