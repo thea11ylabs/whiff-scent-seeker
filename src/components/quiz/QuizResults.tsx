@@ -237,7 +237,7 @@ export const QuizResults = ({
         exit={{ opacity: 0, y: 20 }}
         className="space-y-6 pt-4"
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-12">
           {filteredResults.map((result, idx) => {
             // Create note icons mapping
             const getNoteImage = (note: string) => {
@@ -279,7 +279,7 @@ export const QuizResults = ({
                 transition={{ delay: idx * 0.1 }}
                 className="group"
               >
-                <div className="bg-transparent rounded-2xl border border-gray-300 hover:border-gray-400 transition-all duration-300 overflow-hidden">
+                <div className="bg-whiff-lime-light rounded-2xl transition-all duration-300 overflow-hidden shadow-sm hover:shadow-md">
                   {/* Header with badges */}
                   <div className="absolute top-4 left-4 z-10">
                     <div className="bg-black text-white px-3 py-1 rounded-full text-xs font-medium">
@@ -293,7 +293,7 @@ export const QuizResults = ({
                   </div>
 
                   {/* Main perfume image */}
-                  <div className="relative h-80 flex items-center justify-center overflow-hidden">
+                  <div className="relative h-96 flex items-center justify-center overflow-hidden">
                     <img
                       src={`https://images.unsplash.com/photo-${[
                         '1594035910387-fea9ea1c0e9e', // perfume bottle 1
@@ -325,7 +325,7 @@ export const QuizResults = ({
                   </div>
 
                   {/* Content */}
-                  <div className="p-6 space-y-4">
+                  <div className="p-8 space-y-6">
                     {/* Brand and Name */}
                     <div className="text-center space-y-1">
                       <h3 className="text-lg font-bold text-amber-600 uppercase tracking-wide">
@@ -343,10 +343,10 @@ export const QuizResults = ({
                     <div className="flex justify-center space-x-4 pt-4">
                       {topNotes.map((note, noteIdx) => (
                         <div key={noteIdx} className="flex flex-col items-center space-y-2">
-                          <div className="w-12 h-12 rounded-full flex items-center justify-center text-2xl border border-gray-300">
+                          <div className="text-3xl">
                             {getNoteImage(note)}
                           </div>
-                          <span className="text-xs text-gray-600 capitalize text-center leading-tight">
+                          <span className="text-xs text-gray-700 capitalize text-center leading-tight font-medium">
                             {note}
                           </span>
                         </div>

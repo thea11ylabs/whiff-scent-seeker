@@ -36,6 +36,18 @@ interface SteppedQuizProps {
 
 export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
   const [currentStep, setCurrentStep] = useState<Step>(1);
+  
+  // Update page background when showing results
+  useEffect(() => {
+    const quizContainer = document.getElementById('quiz-container');
+    if (quizContainer) {
+      if (currentStep === 6) {
+        quizContainer.className = 'min-h-screen bg-white';
+      } else {
+        quizContainer.className = 'min-h-screen bg-whiff-lime-light';
+      }
+    }
+  }, [currentStep]);
   const [direction, setDirection] = useState(0); // For animation direction
 
   // Quiz state

@@ -7,7 +7,7 @@ import { SteppedQuiz } from "@/components/quiz/SteppedQuiz";
 const Quiz = () => {
   const [showingResults, setShowingResults] = useState(false);
   return (
-    <div className="min-h-screen bg-whiff-lime-light">
+    <div className="min-h-screen bg-whiff-lime-light" id="quiz-container">
       <div className="relative min-h-screen">
         <Navbar />
 
