@@ -142,60 +142,56 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
     setError(null);
 
     try {
-      // Sample results with Unsplash images for demo
-      const sampleResults = [
-        {
-          name: "Nosferatu",
-          brand: "HERETIC PARFUM",
-          main_accords: "Petrichor, Lilac, Violet Absolute, Vegan Ambergris",
-          user_rating: 8.9,
-          score_total: 0.89,
-          longevity: 2,
-          link: "https://fragrancenet.com"
-        },
-        {
-          name: "Get A Room and Order Champagne",
-          brand: "CONFESSIONS OF A REBEL",
-          main_accords: "Jasmine, Vanilla, Raspberry, Patchouli",
-          user_rating: 7.8,
-          score_total: 0.78,
-          longevity: 2,
-          link: "https://fragrancenet.com"
-        },
-        {
-          name: "Candy",
-          brand: "PRADA",
-          main_accords: "Benzoin, Vanilla, Caramel, Musk",
-          user_rating: 8.5,
-          score_total: 0.85,
-          longevity: 3,
-          link: "https://fragrancenet.com"
-        },
-        {
-          name: "Libre",
-          brand: "YVES SAINT LAURENT",
-          main_accords: "Lavender, Orange Blossom, Vanilla, Musk",
-          user_rating: 8.2,
-          score_total: 0.82,
-          longevity: 2,
-          link: "https://fragrancenet.com"
-        },
-        {
-          name: "Black Opium",
-          brand: "YVES SAINT LAURENT",
-          main_accords: "Coffee, Vanilla, White Flowers, Cedar",
-          user_rating: 8.7,
-          score_total: 0.87,
-          longevity: 3,
-          link: "https://fragrancenet.com"
-        }
-      ];
+      // Make actual API call to get recommendations
+      const res = await fetchRecommend({
+        gender,
+        preferred_accords: selectedAccords,
+        preferred_notes: selectedNotes,
+        dry_down_notes: dryDownNotes,
+        commonality,
+        longevity: longevity === 1 ? "edt" : longevity === 3 ? "parfum" : "edp",
+        top_n: 5,
+        price_range: 500, // Default max price
+        owned_perfumes: ownedPerfumes,
+      });
       
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      setResults(sampleResults);
-      nextStep(); // Go to results step
+      if (res.results && res.results.length > 0) {
+        setResults(res.results);
+        nextStep(); // Go to results step
+      } else {
+        // Fallback with sample results if API returns no results
+        const fallbackResults = [
+          {
+            name: "Nosferatu",
+            brand: "HERETIC PARFUM",
+            main_accords: "Petrichor, Lilac, Violet Absolute, Vegan Ambergris",
+            user_rating: 8.9,
+            score_total: 0.89,
+            longevity: 2,
+            link: "https://fragrancenet.com"
+          },
+          {
+            name: "Get A Room and Order Champagne",
+            brand: "CONFESSIONS OF A REBEL",
+            main_accords: "Jasmine, Vanilla, Raspberry, Patchouli",
+            user_rating: 7.8,
+            score_total: 0.78,
+            longevity: 2,
+            link: "https://fragrancenet.com"
+          },
+          {
+            name: "Candy",
+            brand: "PRADA",
+            main_accords: "Benzoin, Vanilla, Caramel, Musk",
+            user_rating: 8.5,
+            score_total: 0.85,
+            longevity: 3,
+            link: "https://fragrancenet.com"
+          }
+        ];
+        setResults(fallbackResults);
+        nextStep();
+      }
     } catch (error) {
       console.error('Quiz submission error:', error);
       setError("Failed to get recommendations. Please try again.");

@@ -239,31 +239,79 @@ export const QuizResults = ({
       >
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 md:gap-12 xl:gap-16">
           {filteredResults.map((result, idx) => {
-            // Create note icons mapping
+            // Create comprehensive note icons mapping
             const getNoteImage = (note: string) => {
               const noteMap: { [key: string]: string } = {
-                'jasmine': '🌸',
-                'vanilla': '🌿',
-                'raspberry': '🍇',
-                'patchouli': '🌿',
-                'benzoin': '🟡',
-                'caramel': '🟤',
-                'musk': '⚫',
-                'rose': '🌹',
-                'citrus': '🍋',
-                'bergamot': '🍋',
-                'lavender': '💜',
-                'sandalwood': '🟫',
-                'cedar': '🌲',
-                'amber': '🟠',
-                'oud': '⚫',
-                'floral': '🌺',
-                'woody': '🌲',
-                'fresh': '💙',
-                'spicy': '🌶️',
-                'sweet': '🍯'
+                // Florals
+                'jasmine': '🌸', 'rose': '🌹', 'lavender': '💜', 'lily': '🌺',
+                'peony': '🌸', 'magnolia': '🌸', 'freesia': '🌼', 'tuberose': '🌸',
+                'orange blossom': '🍊', 'neroli': '🍊', 'gardenia': '🌸',
+                'ylang-ylang': '🌺', 'iris': '💜', 'violet': '💜', 'peach blossom': '🍑',
+                
+                // Citrus
+                'lemon': '🍋', 'lime': '🟢', 'orange': '🍊', 'grapefruit': '🍊',
+                'bergamot': '🍋', 'mandarin': '🍊', 'citrus': '🍋', 'yuzu': '🍋',
+                'petitgrain': '🍃', 'lemongrass': '🌿',
+                
+                // Fruits
+                'apple': '🍎', 'pear': '🍐', 'peach': '🍑', 'apricot': '🍑',
+                'strawberry': '🍓', 'raspberry': '🍇', 'blackberry': '🫐', 'cherry': '🍒',
+                'plum': '🟣', 'fig': '🟫', 'coconut': '🥥', 'pineapple': '🍍',
+                'melon': '🍈', 'watermelon': '🍉', 'grape': '🍇',
+                
+                // Spices & Herbs
+                'cinnamon': '🌶️', 'clove': '🌶️', 'nutmeg': '🌶️', 'cardamom': '🌶️',
+                'black pepper': '⚫', 'pink pepper': '🌶️', 'ginger': '🫚',
+                'thyme': '🌿', 'rosemary': '🌿', 'basil': '🌿', 'mint': '🌿',
+                'sage': '🌿', 'tarragon': '🌿', 'spicy': '🌶️',
+                
+                // Woods
+                'sandalwood': '🟫', 'cedar': '🌲', 'pine': '🌲', 'fir': '🌲',
+                'birch': '🌳', 'oak': '🌳', 'teak': '🟫', 'rosewood': '🌳',
+                'ebony': '⚫', 'bamboo': '🎋', 'woody': '🌲',
+                
+                // Resins & Balsams
+                'amber': '🟠', 'frankincense': '🟫', 'myrrh': '🟫', 'benzoin': '🟡',
+                'labdanum': '🟫', 'styrax': '🟫', 'elemi': '🟫',
+                
+                // Gourmand
+                'vanilla': '🤍', 'chocolate': '🍫', 'caramel': '🟤', 'honey': '🍯',
+                'coffee': '☕', 'cocoa': '🍫', 'almond': '🥜', 'hazelnut': '🌰',
+                'coconut': '🥥', 'milk': '🥛', 'cream': '🥛', 'sugar': '🤍',
+                'cake': '🧁', 'cookies': '🍪', 'bread': '🍞',
+                
+                // Musks & Animalic
+                'musk': '⚫', 'white musk': '⚪', 'ambergris': '🌊', 'civet': '⚫',
+                'castoreum': '🟫', 'deer musk': '🟤',
+                
+                // Aquatic & Fresh
+                'sea breeze': '🌊', 'ocean': '🌊', 'water': '💧', 'rain': '🌧️',
+                'ozone': '💨', 'fresh': '💙', 'aquatic': '🌊', 'marine': '🌊',
+                
+                // Green
+                'grass': '🌿', 'leaves': '🍃', 'green': '🌿', 'stems': '🌿',
+                'moss': '🟢', 'fern': '🌿', 'ivy': '🌿', 'tea': '🍃',
+                'green tea': '🍃', 'matcha': '🍵',
+                
+                // Orientals
+                'oud': '⚫', 'agarwood': '🟫', 'incense': '🕯️', 'patchouli': '🌿',
+                'saffron': '🟡', 'star anise': '⭐', 'cumin': '🟤',
+                
+                // Aldehydes & Synthetics
+                'aldehydes': '✨', 'iso e super': '🧪', 'ambroxan': '🧪',
+                'hedione': '🧪', 'calone': '🧪',
+                
+                // Leather & Tobacco
+                'leather': '🧥', 'suede': '🧥', 'tobacco': '🚬', 'pipe tobacco': '🚬',
+                'birch tar': '⚫', 'smoke': '💨',
+                
+                // Other
+                'powder': '🤍', 'soap': '🧼', 'clean': '✨', 'metallic': '🔩',
+                'mineral': '🪨', 'salt': '🧂', 'earth': '🌍', 'soil': '🟫'
               };
-              return noteMap[note.toLowerCase()] || '🌸';
+              
+              const lowerNote = note.toLowerCase().trim();
+              return noteMap[lowerNote] || '🌸'; // Default to generic flower
             };
 
             // Get top 5 notes from main_accords
