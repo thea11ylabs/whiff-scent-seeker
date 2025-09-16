@@ -79,9 +79,6 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
       .then((res) => {
         setAccords(res.accords);
         setNotes(res.notes);
-        if (res.perfume_names) {
-          setPerfumeNames(res.perfume_names);
-        }
       })
       .catch(() => setError("Failed to load options"))
       .finally(() => setLoading(false));
@@ -149,7 +146,7 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
         preferred_notes: selectedNotes,
         dry_down_notes: dryDownNotes,
         commonality,
-        longevity: longevity === 1 ? "edt" : longevity === 3 ? "parfum" : "edp",
+        longevity: longevity === 1 ? "edt" : longevity === 3 ? "extrait" : "edp",
         top_n: 5,
         price_range: { low: 0, high: 500 }, // Proper price range object
         owned_perfumes: ownedPerfumes,
@@ -161,85 +158,23 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
         preferred_notes: selectedNotes,
         dry_down_notes: dryDownNotes,
         commonality,
-        longevity: longevity === 1 ? "edt" : longevity === 3 ? "parfum" : "edp",
+        longevity: longevity === 1 ? "edt" : longevity === 3 ? "extrait" : "edp",
         top_n: 5,
         price_range: { low: 0, high: 500 }, // Proper price range object
         owned_perfumes: ownedPerfumes,
       });
       
-      if (res.results && res.results.length > 0) {
-        setResults(res.results);
+      if (res.recommendations && res.recommendations.length > 0) {
+        setResults(res.recommendations);
         nextStep(); // Go to results step
+        // Scroll to top when showing results
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
-        // Fallback with sample results if API returns no results
-        const fallbackResults = [
-          {
-            name: "Nosferatu",
-            brand: "HERETIC PARFUM",
-            main_accords: "Petrichor, Lilac, Violet Absolute, Vegan Ambergris",
-            user_rating: 8.9,
-            score_total: 0.89,
-            longevity: 2,
-            link: "https://fragrancenet.com"
-          },
-          {
-            name: "Get A Room and Order Champagne",
-            brand: "CONFESSIONS OF A REBEL",
-            main_accords: "Jasmine, Vanilla, Raspberry, Patchouli",
-            user_rating: 7.8,
-            score_total: 0.78,
-            longevity: 2,
-            link: "https://fragrancenet.com"
-          },
-          {
-            name: "Candy",
-            brand: "PRADA",
-            main_accords: "Benzoin, Vanilla, Caramel, Musk",
-            user_rating: 8.5,
-            score_total: 0.85,
-            longevity: 3,
-            link: "https://fragrancenet.com"
-          }
-        ];
-        setResults(fallbackResults);
-        nextStep();
+        setError("No recommendations found. Please try adjusting your preferences.");
       }
     } catch (error) {
       console.error('Quiz submission error:', error);
-      
-      // If API fails, use fallback results instead of showing error
-      console.log('API failed, using fallback results');
-      const fallbackResults = [
-        {
-          name: "Nosferatu",
-          brand: "HERETIC PARFUM",
-          main_accords: "Petrichor, Lilac, Violet Absolute, Vegan Ambergris",
-          user_rating: 8.9,
-          score_total: 0.89,
-          longevity: 2,
-          link: "https://fragrancenet.com"
-        },
-        {
-          name: "Get A Room and Order Champagne",
-          brand: "CONFESSIONS OF A REBEL",
-          main_accords: "Jasmine, Vanilla, Raspberry, Patchouli",
-          user_rating: 7.8,
-          score_total: 0.78,
-          longevity: 2,
-          link: "https://fragrancenet.com"
-        },
-        {
-          name: "Candy",
-          brand: "PRADA",
-          main_accords: "Benzoin, Vanilla, Caramel, Musk",
-          user_rating: 8.5,
-          score_total: 0.85,
-          longevity: 3,
-          link: "https://fragrancenet.com"
-        }
-      ];
-      setResults(fallbackResults);
-      nextStep();
+      setError('Failed to get recommendations. Please try again.');
     } finally {
       setFetchingRecommendations(false);
     }
@@ -471,7 +406,7 @@ export const SteppedQuiz = ({ onResultsStateChange }: SteppedQuizProps) => {
             dryDownNotes={dryDownNotes}
             commonality={commonality}
             longevity={
-              longevity === 1 ? "edt" : longevity === 3 ? "parfum" : "edp"
+              longevity === 1 ? "edt" : longevity === 3 ? "extrait" : "edp"
             }
             ownedPerfumes={ownedPerfumes}
             onResultsUpdate={setResults}

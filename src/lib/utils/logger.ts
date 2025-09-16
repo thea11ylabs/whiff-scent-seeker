@@ -7,7 +7,7 @@ const isDevelopment = import.meta.env.MODE === 'development' || import.meta.env.
 /**
  * Log a message only in development mode
  */
-export const devLog = (...args: any[]) => {
+export const devLog = (...args: unknown[]) => {
   if (isDevelopment) {
     console.log(...args)
   }
@@ -16,7 +16,7 @@ export const devLog = (...args: any[]) => {
 /**
  * Log a warning only in development mode
  */
-export const devWarn = (...args: any[]) => {
+export const devWarn = (...args: unknown[]) => {
   if (isDevelopment) {
     console.warn(...args)
   }
@@ -25,14 +25,14 @@ export const devWarn = (...args: any[]) => {
 /**
  * Log an error (always logs regardless of environment)
  */
-export const devError = (...args: any[]) => {
+export const devError = (...args: unknown[]) => {
   console.error(...args)
 }
 
 /**
  * Log debug information only in development mode
  */
-export const devDebug = (...args: any[]) => {
+export const devDebug = (...args: unknown[]) => {
   if (isDevelopment) {
     console.debug(...args)
   }
@@ -41,7 +41,7 @@ export const devDebug = (...args: any[]) => {
 /**
  * Log API information only in development mode
  */
-export const devApiLog = (message: string, data?: any) => {
+export const devApiLog = (message: string, data?: unknown) => {
   if (isDevelopment) {
     if (data) {
       console.log(`🔧 API: ${message}`, data)

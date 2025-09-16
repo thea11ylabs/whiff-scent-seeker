@@ -165,8 +165,8 @@ export const QuizResults = ({
         owned_perfumes: ownedPerfumes, // Automatically excluded by backend
       });
 
-      setFilteredResults(res.results);
-      onResultsUpdate(res.results);
+      setFilteredResults(res.recommendations);
+      onResultsUpdate(res.recommendations);
     } catch (error) {
       // Silent error handling
     } finally {

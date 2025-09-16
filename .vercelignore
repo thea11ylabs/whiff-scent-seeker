@@ -1,8 +1,26 @@
-# Exclude development files
-node_modules
-.git
-.env.local
+# Ignore backend API files - we're using external backend now
+api/
+api-fixed/
+
+# Ignore backend-related configuration files
+vercel-backend.json
+vercel-full.json.backup
+
+# Development files
+.git/
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+*.pyo
 *.log
+.DS_Store
 Whiff/
-**/tests/
+backend/
+tests/
+*.backup
 **/.venv/
+
+# Environment files (keep .env for production config)
+.env.local
+.env.development

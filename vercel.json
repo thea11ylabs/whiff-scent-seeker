@@ -1,18 +1,5 @@
 {
-  "rewrites": [
-    {
-      "source": "/api/brands/([^/]+)/perfumes",
-      "destination": "/api/index?path=brand_perfumes&brand=$1"
-    },
-    { 
-      "source": "/api/(.*)", 
-      "destination": "/api/index?path=$1" 
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ],
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [
     {
       "source": "/lovable-uploads/(.*)",

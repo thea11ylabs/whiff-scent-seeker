@@ -12,9 +12,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { fetchBrands, fetchOptions, fetchBrandPerfumes } from "@/lib/api";
+import { fetchBrands, fetchOptions, fetchBrandPerfumes, fetchPerfumes } from "@/lib/api";
 
-import type { BrandItem } from "@/lib/api";
 
 interface ScalablePerfumeSearchProps {
   ownedPerfumes: string[];
@@ -90,33 +89,20 @@ export const ScalablePerfumeSearch: React.FC<ScalablePerfumeSearchProps> = ({
   } = useQuery({
     queryKey: ["perfumes", gender, debouncedQuery, ownedPerfumes],
     queryFn: async () => {
-      if (!debouncedQuery.trim()) return [];
+      if (!debouncedQuery.trim() || debouncedQuery.trim().length < 2) return [];
 
-      let perfumes: string[] = [];
-
-      if (gender === "unisex") {
-        const [womenData, menData] = await Promise.all([
-          fetchOptions("women"),
-          fetchOptions("men"),
-        ]);
-        const combinedPerfumes = [
-          ...womenData.perfume_names,
-          ...menData.perfume_names,
-        ];
-        perfumes = Array.from(new Set(combinedPerfumes));
-      } else {
-        const data = await fetchOptions(gender);
-        perfumes = data.perfume_names;
-      }
-
-      const queryLower = debouncedQuery.toLowerCase();
-      return perfumes
-        .filter((name: string) => name.toLowerCase().includes(queryLower))
-        .filter((p: string) => !ownedPerfumes.includes(p))
-        .slice(0, 20);
+      const genderParam = gender === "unisex" ? undefined : gender;
+      const response = await fetchPerfumes(debouncedQuery, 20, genderParam);
+      
+      // Filter out owned perfumes
+      const availablePerfumes = response.perfumes.filter((name: string) => 
+        !ownedPerfumes.includes(name)
+      );
+      
+      return availablePerfumes;
     },
-    enabled: activeTab === "perfume" && debouncedQuery.trim().length > 0,
-    staleTime: 2 * 60 * 1000, // 2 minutes (perfumes change more often)
+    enabled: activeTab === "perfume" && debouncedQuery.trim().length >= 2,
+    staleTime: 2 * 60 * 1000, // 2 minutes
     gcTime: 5 * 60 * 1000, // 5 minutes
   });
 
@@ -161,7 +147,7 @@ export const ScalablePerfumeSearch: React.FC<ScalablePerfumeSearchProps> = ({
 
   // Smart comparison - only check and update when results actually change
   const currentBrandTop3 = useMemo(
-    () => brandResults.slice(0, 3).map((brand) => brand.name),
+    () => brandResults.slice(0, 3),
     [brandResults]
   );
 
@@ -321,7 +307,7 @@ export const ScalablePerfumeSearch: React.FC<ScalablePerfumeSearchProps> = ({
         <p className="text-xs text-gray-500 mt-1">
           {isAtLimit
             ? "Maximum of 3 perfumes reached. Remove perfumes to add new ones."
-            : "Search by brand or perfume name"}
+            : "Browse by brand name or search directly by perfume name"}
         </p>
       </div>
 
@@ -431,7 +417,7 @@ export const ScalablePerfumeSearch: React.FC<ScalablePerfumeSearchProps> = ({
                             >
                               {brandResults.map((brand, index) => (
                                 <motion.button
-                                  key={brand.name}
+                                  key={brand}
                                   initial={
                                     shouldAnimateBrands
                                       ? { opacity: 0, y: 20 }
@@ -448,7 +434,7 @@ export const ScalablePerfumeSearch: React.FC<ScalablePerfumeSearchProps> = ({
                                       : { duration: 0 }
                                   }
                                   type="button"
-                                  onClick={() => handleBrandSelect(brand.name)}
+                                  onClick={() => handleBrandSelect(brand)}
                                   className="py-3 px-4 text-left hover:bg-gray-50 transition-colors duration-150 flex items-center"
                                   whileHover={{
                                     backgroundColor: "rgb(249 250 251)",
@@ -456,7 +442,7 @@ export const ScalablePerfumeSearch: React.FC<ScalablePerfumeSearchProps> = ({
                                   whileTap={{ scale: 0.98 }}
                                 >
                                   <span className="text-sm font-medium text-gray-700">
-                                    {brand.name}
+                                    {brand}
                                   </span>
                                 </motion.button>
                               ))}
@@ -642,6 +628,19 @@ export const ScalablePerfumeSearch: React.FC<ScalablePerfumeSearchProps> = ({
                     </motion.div>
                   )}
 
+                  {loading && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="p-4 text-center text-sm text-gray-600"
+                    >
+                      <div className="flex items-center justify-center gap-2">
+                        <div className="animate-spin h-4 w-4 border-2 border-whiff-lime border-t-transparent rounded-full"></div>
+                        Searching perfumes...
+                      </div>
+                    </motion.div>
+                  )}
+
                   {!loading && !error && (
                     <>
                       {/* Perfume Results - Scrollable container */}
@@ -688,17 +687,36 @@ export const ScalablePerfumeSearch: React.FC<ScalablePerfumeSearchProps> = ({
                                 </motion.button>
                               ))}
                             </motion.div>
-                          ) : searchQuery.trim().length > 0 ? (
+                          ) : searchQuery.trim().length >= 2 ? (
                             <motion.div
                               key="no-results"
                               initial={{ opacity: 0, scale: 0.95 }}
                               animate={{ opacity: 1, scale: 1 }}
                               exit={{ opacity: 0, scale: 0.95 }}
                               transition={{ duration: 0.2 }}
-                              className="h-36 flex items-center justify-center"
+                              className="h-36 flex items-center justify-center flex-col gap-1"
                             >
                               <span className="text-sm text-gray-500">
                                 No perfumes found
+                              </span>
+                              <span className="text-xs text-gray-400">
+                                Try a different search term
+                              </span>
+                            </motion.div>
+                          ) : searchQuery.trim().length === 1 ? (
+                            <motion.div
+                              key="type-more"
+                              initial={{ opacity: 0, scale: 0.95 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.95 }}
+                              transition={{ duration: 0.2 }}
+                              className="h-36 flex items-center justify-center flex-col gap-1"
+                            >
+                              <span className="text-sm text-gray-500">
+                                Type at least 2 characters
+                              </span>
+                              <span className="text-xs text-gray-400">
+                                e.g., "Chanel", "Dior", "Aventus"
                               </span>
                             </motion.div>
                           ) : null}
